@@ -100,9 +100,10 @@ def lean_mtx(mz, g):
     for t_i in range(len(types_all)):
         cols = [k for k, j in enumerate(mk_idx) if t_i in mk_rows[j]]
         if cols: S[:, t_i] = np.asarray(Mn[:, cols].mean(1)).ravel()
-    top = np.argsort(S, axis=1)[:, -2:]
-    mar = S[np.arange(nb), top[:, 1]] - S[np.arange(nb), top[:, 0]]
-    lab_all = np.array([types_all[a] if mm > 0.15 else "Other" for a, mm in zip(top[:, 1], mar)])
+    gd = nd >= 500
+    Z = (S - S[gd].mean(0)) / (S[gd].std(0) + 1e-6)  # per-type z-score: ambient RNA from abundant types no longer wins by default
+    zt = np.argmax(Z, axis=1); zmax = Z[np.arange(nb), zt]
+    lab_all = np.array([types_all[a] if zv > 1.5 else "Other" for a, zv in zip(zt, zmax)])
     good = nd >= 500
     sel = []
     for t in sorted(set(lab_all)):
@@ -204,7 +205,7 @@ keep = []
 for t in types:
     ii = [i for i, l in enumerate(labels) if l == t]
     rng.shuffle(ii)
-    keep += ii[:500]
+    keep += ii[:300]
 keep = sorted(keep)
 ref = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]}, var={"gene": genes})
 ref.var_names = genes
@@ -212,8 +213,8 @@ ref.var_names_make_unique()
 from cell2location.utils.filtering import filter_genes
 sel = filter_genes(ref, cell_count_cutoff=5, cell_percentage_cutoff2=0.03, nonz_mean_cutoff=1.12)
 ref = ref[:, sel].copy()
-if ref.n_vars > 6000:  # 2 GB box: keep the 6,000 highest-mean genes after the standard filter
-    mu = np.asarray(ref.X.mean(0)).ravel(); ref = ref[:, np.argsort(mu)[::-1][:6000]].copy()
+if ref.n_vars > 3000:  # 2 GB box: keep the 3,000 highest-mean genes after the standard filter
+    mu = np.asarray(ref.X.mean(0)).ravel(); ref = ref[:, np.argsort(mu)[::-1][:3000]].copy()
 print("reference genes after cell2location filter:", ref.n_vars, "cells:", ref.n_obs, flush=True)
 from cell2location.models import RegressionModel
 RegressionModel.setup_anndata(ref, labels_key="cell_type")
