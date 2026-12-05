@@ -36,32 +36,46 @@ def ensure(acc):
             t.extractall(outdir)
     return outdir
 Xs, genes_ref, labels_src = [], None, []
+import pandas as pd
+CAP = 2500  # cells kept per sample: this box has 2 GB RAM and 2 CPUs, so the reference is a seeded subsample
+rng = np.random.default_rng(7)
+def lean_mtx(mz, ncell_keep):
+    """Stream a gz MatrixMarket file; return cells x genes csr for a seeded random subset of well-detected barcodes."""
+    nskip = 0
+    with gzip.open(mz, "rt") as f:
+        line = f.readline(); nskip = 1
+        while line.startswith("%"):
+            line = f.readline(); nskip += 1
+        ng, nb, nnz = [int(x) for x in line.split()]
+    nd = np.zeros(nb, dtype=np.int32)
+    for ch in pd.read_csv(mz, sep=" ", skiprows=nskip, header=None, chunksize=4_000_000, dtype=np.int32, usecols=[0, 1]):
+        nd += np.bincount(ch[1].values - 1, minlength=nb).astype(np.int32)
+    good = np.where(nd >= 500)[0]
+    sel = np.sort(rng.choice(good, size=min(ncell_keep, len(good)), replace=False)) if len(good) else good
+    remap = -np.ones(nb, dtype=np.int64); remap[sel] = np.arange(len(sel))
+    rows, cols, vals = [], [], []
+    for ch in pd.read_csv(mz, sep=" ", skiprows=nskip, header=None, chunksize=4_000_000, dtype=np.float32):
+        c = remap[ch[1].values.astype(np.int64) - 1]
+        m = c >= 0
+        rows.append(ch[0].values[m].astype(np.int32) - 1); cols.append(c[m].astype(np.int32)); vals.append(ch[2].values[m])
+    r = np.concatenate(rows); c = np.concatenate(cols); v = np.concatenate(vals)
+    return sp.csr_matrix((v, (c, r)), shape=(len(sel), ng)), int(nb), int(len(good))
 for acc, kind in STUBS.items():
     d = ensure(acc)
-    feats = sorted(glob.glob(os.path.join(d, "*_features.tsv.gz")))
+    feats = sorted(glob.glob(os.path.join(d, "**", "*_features.tsv.gz"), recursive=True))
     for fz in feats:
         pref = fz[:-len("_features.tsv.gz")]
         mz = pref + "_matrix.mtx.gz"
         if not os.path.exists(mz):
             continue
         g = [l.split("\t")[1] if len(l.split("\t")) > 1 else l.split("\t")[0] for l in gzip.open(fz, "rt")]
-        X = sp.csr_matrix(scipy.io.mmread(mz)).T.tocsr()
-        bc_csv = glob.glob(pref + "_*barcodes*.csv.gz")
-        if bc_csv:
-            keep = [l.strip().split(",")[0] for l in gzip.open(bc_csv[0], "rt") if l.strip()]
-            if len(keep) == X.shape[0]:
-                pass  # matrix already filtered to these cells
-            else:
-                bcf = pref + "_barcodes.tsv.gz"
-                if os.path.exists(bcf):
-                    allbc = [l.strip() for l in gzip.open(bcf, "rt")]
-                    pos = {b: i for i, b in enumerate(allbc)}
-                    idx = [pos[b] for b in keep if b in pos]
-                    X = X[idx]
+        X, nbar, ngood = lean_mtx(mz, CAP)
         if genes_ref is None:
             genes_ref = g
+        elif len(g) != len(genes_ref):
+            print("skip (gene count differs)", pref); continue
         Xs.append(X); labels_src += [os.path.basename(pref)] * X.shape[0]
-        print(acc, kind, os.path.basename(pref), X.shape)
+        print(acc, kind, os.path.basename(pref), "kept", X.shape[0], "of", ngood, "barcodes with >=500 genes (", nbar, "total )", flush=True)
 X = sp.vstack(Xs).tocsr()
 genes = genes_ref
 seen, keepj = set(), []

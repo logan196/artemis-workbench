@@ -94,10 +94,10 @@ if os.path.exists("data/cell_sample.json"):
     cell_sample = [v for v, k in zip(json.load(open("data/cell_sample.json")), keep) if k]
 barcodes = [b for b, k in zip(barcodes, keep) if k]
 tot = np.asarray(X.sum(1)).ravel(); tot[tot == 0] = 1
-N = sp.diags(1e4 / tot) @ X
+N = (sp.diags((1e4 / tot).astype(np.float32)) @ X.astype(np.float32)).tocsr()
 N.data = np.log1p(N.data)
 mean = np.asarray(N.mean(0)).ravel()
-sq = np.asarray(N.multiply(N).mean(0)).ravel()
+sq = np.asarray(N.power(2).mean(0)).ravel()
 var = sq - mean ** 2
 disp = var / (mean + 1e-9)
 hvg = np.argsort(disp)[::-1][:2000]
