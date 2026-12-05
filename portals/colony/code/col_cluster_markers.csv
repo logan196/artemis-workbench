@@ -1,0 +1,113 @@
+cluster,n,feature,description,delta_mean_scaled
+0,318,LOC130614623,uncharacterized LOC130614623,4.21
+0,318,LOC130622551,basic proline-rich protein-like,3.92
+0,318,LOC130662587,mucin-2-like,3.88
+0,318,LOC130621205,basic proline-rich protein-like,3.57
+0,318,LOC130623382,putative uncharacterized protein DDB_G0282133,3.33
+0,318,LOC130612262,uncharacterized LOC130612262,3.18
+0,318,LOC130647030,uncharacterized LOC130647030,3.17
+0,318,LOC130653975,sarcoplasmic reticulum histidine-rich calcium-binding protein-like,3.09
+1,3609,LOC130636660,uncharacterized LOC130636660,0.28
+1,3609,LOC130636641,uncharacterized LOC130636641,0.28
+1,3609,LOC130625537,uncharacterized LOC130625537,0.26
+1,3609,LOC130612446,cytadherence high molecular weight protein 2-like,0.21
+1,3609,LOC130629905,uncharacterized LOC130629905,0.2
+1,3609,LOC130630194,uncharacterized LOC130630194,0.18
+1,3609,LOC130614290,hemicentin-1-like,0.17
+1,3609,LOC130657480,uncharacterized LOC130657480,0.16
+2,457,LOC130657359,uncharacterized LOC130657359,2.0
+2,457,LOC130629723,uncharacterized LOC130629723,1.61
+2,457,LOC130644502,nucleolar protein 56-like,1.57
+2,457,LOC130640845,proliferation-associated protein 2G4-like,1.5
+2,457,LOC130613070,protein PRRC2C-like,1.46
+2,457,LOC130645588,zinc finger CCCH domain-containing protein 13-like,1.42
+2,457,LOC130655404,hemocyte protein-glutamine gamma-glutamyltransferase-like,1.33
+2,457,LOC130644316,nucleoplasmin-like protein ANO39,1.33
+3,1254,LOC130613152,uncharacterized LOC130613152,1.92
+3,1254,LOC130630398,titin-like,1.3
+3,1254,LOC130662282,uncharacterized LOC130662282,1.27
+3,1254,LOC130622201,uncharacterized LOC130622201,1.26
+3,1254,LOC130629485,uncharacterized LOC130629485,1.23
+3,1254,LOC130645117,NADPH oxidase 4-like,1.11
+3,1254,LOC130645600,uncharacterized LOC130645600,1.1
+3,1254,LOC130636689,sequestosome-1-like,1.1
+4,345,LOC130613110,CUB and peptidase domain-containing protein 2-like,3.91
+4,345,LOC130614501,hatching enzyme 1.2-like,3.51
+4,345,LOC130644591,carboxypeptidase B-like,3.51
+4,345,LOC130623990,50 kDa hatching enzyme-like,3.36
+4,345,LOC130623516,matrix metalloproteinase-C-like,3.36
+4,345,LOC130655742,uncharacterized LOC130655742,3.35
+4,345,LOC130613923,zinc metalloproteinase nas-6-like,3.3
+4,345,LOC130635813,hatching enzyme 1.2-like,3.28
+5,91,LOC130622924,uncharacterized LOC130622924,7.54
+5,91,LOC130624945,uncharacterized LOC130624945,6.07
+5,91,LOC130655302,myb-like protein X,6.02
+5,91,LOC130613912,uncharacterized LOC130613912,5.82
+5,91,LOC130623965,uncharacterized LOC130623965,5.8
+5,91,LOC130612664,uncharacterized LOC130612664,5.55
+5,91,LOC130653621,hornerin-like,5.47
+5,91,LOC130613725,uncharacterized LOC130613725,5.14
+6,156,LOC130623404,uncharacterized LOC130623404,6.61
+6,156,LOC130655766,uncharacterized LOC130655766,6.2
+6,156,LOC130657922,uncharacterized LOC130657922,6.19
+6,156,LOC130655679,uncharacterized LOC130655679,6.13
+6,156,LOC130641854,uncharacterized LOC130641854,5.82
+6,156,LOC130629090,uncharacterized LOC130629090,5.61
+6,156,LOC130628998,myotubularin-related protein DDB_G0290005-like,5.47
+6,156,LOC130621873,cuticle collagen 2C-like,5.4
+7,654,LOC130647418,centrosomal protein of 290 kDa-like,3.1
+7,654,LOC130644310,uncharacterized LOC130644310,2.75
+7,654,LOC130657211,trichohyalin-like,2.2
+7,654,LOC130641036,uncharacterized LOC130641036,1.95
+7,654,LOC130662747,trichohyalin-like,1.79
+7,654,LOC130654300,uncharacterized LOC130654300,1.76
+7,654,LOC130662408,A-kinase anchor protein 9-like,1.7
+7,654,LOC130653866,E3 ubiquitin-protein ligase MYLIP-like,1.58
+8,822,LOC130656616,late histone H2B.L4-like,2.17
+8,822,LOC130636493,late histone H2B.L4-like,1.93
+8,822,LOC130657957,late histone H2B.L4-like,1.54
+8,822,LOC130641471,tubulin alpha-2/alpha-4 chain,1.54
+8,822,LOC130648403,"dynein beta chain, ciliary-like",1.35
+8,822,LOC130636489,late histone H2B.L4-like,1.32
+8,822,LOC130613950,dynein axonemal heavy chain 8-like,1.24
+8,822,LOC130656133,retinol dehydrogenase 8-like,1.2
+9,1391,LOC130657480,uncharacterized LOC130657480,1.33
+9,1391,LOC130632934,alpha-1-macroglobulin-like,1.29
+9,1391,LOC130612446,cytadherence high molecular weight protein 2-like,1.22
+9,1391,LOC130629692,uncharacterized LOC130629692,1.12
+9,1391,LOC130647691,uncharacterized LOC130647691,1.08
+9,1391,LOC130636641,uncharacterized LOC130636641,1.08
+9,1391,LOC130641104,uncharacterized LOC130641104,1.03
+9,1391,LOC130614732,uncharacterized LOC130614732,1.02
+10,314,LOC130623591,uncharacterized LOC130623591,3.97
+10,314,LOC130625885,uncharacterized LOC130625885,3.71
+10,314,LOC130625883,uncharacterized LOC130625883,3.67
+10,314,LOC130630647,uncharacterized LOC130630647,2.98
+10,314,LOC130647263,uncharacterized LOC130647263,2.96
+10,314,LOC130614459,lactoperoxidase-like,2.92
+10,314,LOC130645268,transcription initiation factor TFIID subunit 11-like,2.42
+10,314,LOC130625767,zinc metalloproteinase nas-32-like,2.29
+11,945,LOC130657359,uncharacterized LOC130657359,1.06
+11,945,LOC130644284,uncharacterized LOC130644284,1.05
+11,945,LOC130647126,elongation factor 1-alpha-like,0.89
+11,945,LOC130646907,elongation factor 2-like,0.81
+11,945,LOC130613070,protein PRRC2C-like,0.8
+11,945,LOC130629723,uncharacterized LOC130629723,0.79
+11,945,LOC130641385,uncharacterized protein DDB_G0279979-like,0.77
+11,945,LOC130648911,protein disulfide-isomerase 2-like,0.72
+12,1169,LOC130628704,acidic leucine-rich nuclear phosphoprotein 32 family member B-like,1.23
+12,1169,LOC130648997,cysteine-rich hydrophobic domain-containing protein 1-like,1.13
+12,1169,LOC130629124,RNA polymerase II-associated factor 1 homolog,1.05
+12,1169,LOC130617536,large subunit ribosomal RNA,0.99
+12,1169,LOC130648842,uncharacterized LOC130648842,0.92
+12,1169,LOC130649112,"actin, non-muscle 6.2",0.91
+12,1169,LOC130648738,"actin, non-muscle 6.2",0.89
+12,1169,LOC130617691,large subunit ribosomal RNA,0.85
+13,475,LOC130625107,calponin homology domain-containing protein DDB_G0272472-like,2.22
+13,475,LOC130657354,pol-RFamide neuropeptides-like,2.21
+13,475,LOC130624946,uncharacterized LOC130624946,2.0
+13,475,LOC130656211,uncharacterized LOC130656211,1.8
+13,475,LOC130628716,myb-like protein X,1.74
+13,475,LOC130641251,uncharacterized LOC130641251,1.43
+13,475,LOC130625877,uncharacterized LOC130625877,1.23
+13,475,LOC130622730,otoferlin-like,1.2
