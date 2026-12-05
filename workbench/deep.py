@@ -1,3 +1,4 @@
+import os
 """Full-depth layer for spatial runs: annotated single-cell reference (marker-validated),
 cell2location spot deconvolution, LIANA+ crosstalk with permutation p-values, niche naming,
 and anatomical-permutation adversarial flags. Each step is a real script on disk."""
@@ -103,7 +104,9 @@ def lean_mtx(mz, g):
     gd = nd >= 500
     Z = (S - S[gd].mean(0)) / (S[gd].std(0) + 1e-6)  # per-type z-score: ambient RNA from abundant types no longer wins by default
     zt = np.argmax(Z, axis=1); zmax = Z[np.arange(nb), zt]
-    lab_all = np.array([types_all[a] if zv > 1.5 else "Other" for a, zv in zip(zt, zmax)])
+    RARE = {"Mesothelial", "Cholangiocyte", "Dendritic"}
+    lab_all = np.array([types_all[a] if (zv > (3.0 if types_all[a] in RARE else 1.5) and S[i, a] >= 0.25) else "Other"
+                        for i, (a, zv) in enumerate(zip(zt, zmax))])  # z-scored marker score + absolute floor; rare types need z>3
     good = nd >= 500
     sel = []
     for t in sorted(set(lab_all)):
@@ -185,6 +188,7 @@ json.dump(genes, open("data/ref_genes.json", "w"))
 json.dump({"types": types, "counts": counts}, open("data/ref_meta.json", "w"), indent=1)
 print("RESULT " + json.dumps({
     "ref_cells": int(X.shape[0]), "ref_genes": int(X.shape[1]), "type_counts": counts,
+    "typing_method": "per-type z-scored marker score over barcodes with >=500 genes; label if z>1.5 (z>3 for Mesothelial/Cholangiocyte/Dendritic) and mean log1p marker score >=0.25; else Other. Up to 150 cells per type per sample, seeded random.",
     "claim_reference": ["Annotated reference built from the paper's own scRNA+snRNA (%d cells, %d genes); cell types assigned by canonical marker scores, validation matrix in figure" % (X.shape[0], X.shape[1]), "steps/08_reference/marker_validation.png"]}))
 '''
 
@@ -210,27 +214,36 @@ keep = sorted(keep)
 ref = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]}, var={"gene": genes})
 ref.var_names = genes
 ref.var_names_make_unique()
-from cell2location.utils.filtering import filter_genes
-sel = filter_genes(ref, cell_count_cutoff=5, cell_percentage_cutoff2=0.03, nonz_mean_cutoff=1.12)
-ref = ref[:, sel].copy()
-if ref.n_vars > 3000:  # 2 GB box: keep the 3,000 highest-mean genes after the standard filter
-    mu = np.asarray(ref.X.mean(0)).ravel(); ref = ref[:, np.argsort(mu)[::-1][:3000]].copy()
-print("reference genes after cell2location filter:", ref.n_vars, "cells:", ref.n_obs, flush=True)
-from cell2location.models import RegressionModel
-RegressionModel.setup_anndata(ref, labels_key="cell_type")
-mod = RegressionModel(ref)
-mod.train(max_epochs=250)
-ref = mod.export_posterior(ref, sample_kwargs={"num_samples": 1000, "batch_size": 2500})
-sigs = ref.uns["mod"]["factor_names"]
-inf_aver = ref.varm["means_per_cluster_mu_fg"][sigs].copy()
-inf_aver.columns = sigs
+import pandas as pd
+from scipy.optimize import nnls
+# NNLS DECONVOLUTION (not cell2location): cell2location's spatial model needs about 2 h and more than the 2 GB RAM of this
+# build machine, so spots are deconvolved by non-negative least squares against type signatures from the paper's own reference.
+types_k = sorted(set(labels[i] for i in keep))
+Rs = sp.csr_matrix(N[keep]).astype(np.float32)
+lab_k = np.array([labels[i] for i in keep])
+ref_genes = genes
+lib = np.asarray(Rs.sum(1)).ravel(); lib[lib == 0] = 1
+Rn = (sp.diags((1e4 / lib).astype(np.float32)) @ Rs).tocsr()
+sig = np.stack([np.asarray(Rn[lab_k == t].mean(0)).ravel() for t in types_k], 1)  # genes x types
+# informative genes: top 60 by specificity (type mean over mean of other types) per type, minimum mean 1
+sel_g = set()
+for k in range(sig.shape[1]):
+    oth = np.delete(sig, k, 1).mean(1) + 0.5
+    sc = sig[:, k] / oth
+    cand = np.where(sig[:, k] > 1.0)[0]
+    sel_g |= set(cand[np.argsort(sc[cand])[::-1][:60]].tolist())
+sel_g = sorted(sel_g)
+sig_g = [ref_genes[j] for j in sel_g]
 rows = list(csv.DictReader(open("data/spots.csv")))
-sids = sorted(set(r["sample"] for r in rows))
+_fx = json.load(open("fetch.json"))["samples"]
+sid2gsm = {x["name"]: x["id"] for x in _fx}
+sids = [x["name"] for x in _fx]
+assert [r["sample"] for r in rows] == sorted([r["sample"] for r in rows], key=lambda v: sids.index(v)), "spots.csv order differs from sample order"
 sp_genes = json.load(open("data/genes.json"))
 Xs = []
 obs_sample = []
 for sid in sids:
-    Xs.append(sp.load_npz("data/X_%s.npz" % sid).tocsr())
+    Xs.append(sp.load_npz("data/X_%s.npz" % sid2gsm[sid]).tocsr())
     obs_sample += [sid] * Xs[-1].shape[0]
 Xs = sp.vstack(Xs).tocsr()
 seen, kj = set(), []
@@ -238,20 +251,19 @@ for j, g in enumerate(sp_genes):
     if g not in seen:
         seen.add(g); kj.append(j)
 Xs = Xs[:, kj]; sp_genes = [sp_genes[j] for j in kj]
-shared = [g for g in sp_genes if g in set(inf_aver.index)]
-spos = [sp_genes.index(g) for g in shared]
-inf_aver = inf_aver.loc[shared]
-sp_adata = ad.AnnData(X=Xs[:, spos], obs={"sample": obs_sample}, var={"gene": shared})
-sp_adata.var_names = shared
-sp_adata.var_names_make_unique()
-sp_adata.obs["sample"] = sp_adata.obs["sample"].astype("category")
-sp_adata.var["SYMBOL"] = shared
-cell2location.models.Cell2location.setup_anndata(sp_adata, batch_key="sample")
-c2l = cell2location.models.Cell2location(sp_adata, cell_state_df=inf_aver, N_cells_per_location=12, detection_alpha=20)
-c2l.train(max_epochs=6000, batch_size=2500, train_size=1)
-sp_adata = c2l.export_posterior(sp_adata, sample_kwargs={"num_samples": 1000, "batch_size": 2500, "use_gpu": False})
-ab = sp_adata.obsm["q05_cell_abundance_w_sf"]
-ab.columns = [c.replace("q05cell_abundance_w_sf_", "") for c in ab.columns]
+sp_pos = {g: j for j, g in enumerate(sp_genes)}
+use = [(k, sp_pos[g]) for k, g in enumerate(sig_g) if g in sp_pos]
+A = sig[[sel_g[k] for k, _ in use]]
+Xd = Xs[:, [j for _, j in use]].toarray().astype(np.float64)
+tots = np.asarray(Xs.sum(1)).ravel(); tots[tots == 0] = 1
+Xn = Xd / tots[:, None] * 1e4
+coef = np.zeros((Xn.shape[0], len(types_k)))
+for i in range(Xn.shape[0]):
+    coef[i], _ = nnls(A, Xn[i])
+frac_spot = coef / (coef.sum(1, keepdims=True) + 1e-9)
+cells_est = 12 * frac_spot  # relative abundance scaled to the nominal 12 cells per spot; NOT a cell2location posterior
+ab = pd.DataFrame(cells_est, columns=types_k)
+print("NNLS deconvolution: %d informative genes, %d types, %d spots" % (len(use), len(types_k), Xn.shape[0]), flush=True)
 ab.to_csv("data/c2l_abundance.csv")
 cl = np.array([int(r["niche"]) for r in rows])
 comp = np.zeros((8, ab.shape[1]))
@@ -282,7 +294,7 @@ fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d"); ax.set_fac
 fig.tight_layout(); fig.savefig("steps/09_deconvolve/niche_composition.png", dpi=140, facecolor=fig.get_facecolor())
 print("RESULT " + json.dumps({
     "niche_names": names,
-    "claim_deconvolution": ["cell2location mapped the paper's annotated cell types onto both Visium slides; niches named from estimated composition where one type dominates (>=35% and 1.5x margin), else kept as N-labels: %s" % ", ".join("%s:%s" % (k, v) for k, v in names.items()), "steps/09_deconvolve/niche_composition.png"]}))
+    "claim_deconvolution": ["NNLS deconvolution (NOT cell2location; the spatial model did not fit this 2 GB machine) mapped the paper's marker-typed reference cells onto both Visium slides; niches named from estimated composition where one type dominates (>=35%% and 1.5x margin), else kept as N-labels: %s" % ", ".join("%s:%s" % (k, v) for k, v in names.items()), "steps/09_deconvolve/niche_composition.png"]}))
 '''
 
 LIANA_LR = r'''
@@ -305,7 +317,7 @@ keep = sorted(keep)
 adata = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]})
 adata.var_names = genes
 adata.var_names_make_unique()
-li.mt.cellphonedb(adata, groupby="cell_type", resource_name="mouseconsensus", expr_prop=0.1, n_perms=100, inplace=True)
+li.mt.cellphonedb(adata, groupby="cell_type", resource_name="mouseconsensus", expr_prop=0.1, n_perms=100, use_raw=False, inplace=True, verbose=False)
 res = adata.uns["liana_res"]
 foc = ["Endothelial", "Stellate"]
 m = res[(res.source.isin(foc)) | (res.target.isin(foc))]
@@ -390,6 +402,8 @@ def run_deep(run):
     _json.dump(MARKER_SETS, open(run.dir + "/data/marker_sets.json", "w"), indent=1)
     run.emit("run", "Full-depth layer started: reference, deconvolution, crosstalk, adversarial.")
     for n, name, code in STEPS:
+        if n < int(os.environ.get("DEEP_FROM", "8")):
+            continue
         run.run_step(n, name, code)
     from workbench import spatial
     meta = run.meta
