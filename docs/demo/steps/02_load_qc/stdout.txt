@@ -1,0 +1,1 @@
+RESULT {"n_cells": 4890, "n_genes": 18761, "median_genes_per_cell": 656.5, "median_umis_per_cell": 1324.5, "claim_cells": ["4890 cells x 18761 genes loaded; median 656 genes/cell", "steps/02_load_qc/qc.png"]}

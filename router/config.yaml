@@ -1,0 +1,34 @@
+# LiteLLM proxy config for the Artemis stack.
+# Start: litellm --config router/config.yaml --port 4000
+# Keys come from the environment only; nothing secret lives in this file.
+model_list:
+  - model_name: artemis-bulk
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+  - model_name: artemis-bulk          # fallback while no DeepSeek key exists
+    litellm_params:
+      model: claude-sonnet-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: artemis-standard
+    litellm_params:
+      model: claude-sonnet-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: artemis-deep          # ceiling: Sonnet (his call, no Opus)
+    litellm_params:
+      model: claude-sonnet-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: artemis-code
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+  - model_name: artemis-code
+    litellm_params:
+      model: claude-sonnet-4-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+router_settings:
+  fallbacks: [{"artemis-bulk": ["artemis-standard"]}, {"artemis-code": ["artemis-standard"]}]
+  allowed_fails: 2
+  num_retries: 2
+general_settings:
+  master_key: os.environ/ARTEMIS_PROXY_KEY

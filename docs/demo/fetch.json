@@ -1,0 +1,18 @@
+{
+ "accession": "GSE288936",
+ "prefix": "GSE288936_ch_acme",
+ "files": {
+  "barcodes": "GSE288936_ch_acme_barcodes.tsv.gz",
+  "features": "GSE288936_ch_acme_features.tsv.gz",
+  "matrix": "GSE288936_ch_acme_matrix.mtx.gz"
+ },
+ "available_prefixes": [
+  "GSE288936_ac_facs1",
+  "GSE288936_ch_acme"
+ ],
+ "title": "Aboral cell types of Clytia and coral larvae have shared features and link taurine to the regulation of settlement [scRNA-Seq]",
+ "organism": "Astroides calycularis; Clytia hemisphaerica; Pocillopora acuta",
+ "n_samples": 17,
+ "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288936",
+ "ftp_base": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288936/suppl/"
+}

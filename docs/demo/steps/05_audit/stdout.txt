@@ -1,0 +1,1 @@
+RESULT {"audit": "passed", "claim_audit": ["Independent re-check: cluster sizes recomputed from cells.csv match the embed step ([2035, 832, 562, 514, 361, 193, 109, 104])", "steps/05_audit/step.py"]}

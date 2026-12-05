@@ -1,0 +1,4 @@
+downloading GSE288936_ch_acme_barcodes.tsv.gz
+downloading GSE288936_ch_acme_features.tsv.gz
+downloading GSE288936_ch_acme_matrix.mtx.gz
+RESULT {"dataset_title": "Aboral cell types of Clytia and coral larvae have shared features and link taurine to the regulation of settlement [scRNA-Seq]", "organism": "Astroides calycularis; Clytia hemisphaerica; Pocillopora acuta", "sample_prefix": "GSE288936_ch_acme", "claim_dataset": ["Dataset GSE288936 (Aboral cell types of Clytia and coral larvae have shared features and link taurine to the regulation of settlement [scRNA-Seq]), prefix GSE288936_ch_acme, 17 samples", "fetch.json"]}
