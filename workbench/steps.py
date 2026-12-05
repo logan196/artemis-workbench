@@ -88,7 +88,11 @@ X = sp.load_npz("data/X_raw.npz").tocsr()
 genes = json.load(open("data/genes.json")); barcodes = json.load(open("data/barcodes.json"))
 ndet = np.asarray((X > 0).sum(1)).ravel()
 keep = ndet >= 200
-X = X[keep]; barcodes = [b for b, k in zip(barcodes, keep) if k]
+X = X[keep]
+cell_sample = None
+if os.path.exists("data/cell_sample.json"):
+    cell_sample = [v for v, k in zip(json.load(open("data/cell_sample.json")), keep) if k]
+barcodes = [b for b, k in zip(barcodes, keep) if k]
 tot = np.asarray(X.sum(1)).ravel(); tot[tot == 0] = 1
 N = sp.diags(1e4 / tot) @ X
 N.data = np.log1p(N.data)
@@ -112,8 +116,9 @@ sp.save_npz("data/X_norm.npz", N)
 np.save("data/hvg.npy", hvg)
 import csv
 with open("data/cells.csv", "w", newline="") as w:
-    cw = csv.writer(w); cw.writerow(["barcode", "x", "y", "cluster"])
-    for b, (x, y), c in zip(barcodes, xy, cl): cw.writerow([b, round(float(x), 4), round(float(y), 4), int(c)])
+    cw = csv.writer(w); cw.writerow(["barcode", "x", "y", "cluster"] + (["sample"] if cell_sample else []))
+    for i, (b, (x, y), c) in enumerate(zip(barcodes, xy, cl)):
+        cw.writerow([b, round(float(x), 4), round(float(y), 4), int(c)] + ([cell_sample[i]] if cell_sample else []))
 sizes = [int((cl == i).sum()) for i in range(8)]
 cmap = plt.cm.gist_earth
 fig, ax = plt.subplots(figsize=(6.4, 5.6))
@@ -149,6 +154,21 @@ for c in range(8):
     top = np.argsort(fc)[::-1][:10]
     markers[str(c)] = [{"gene": genes[i], "score": round(float(fc[i]), 3)} for i in top]
 json.dump(markers, open("data/markers.json", "w"), indent=1)
+if rows and "sample" in rows[0]:
+    sa = np.array([r["sample"] for r in rows])
+    ss = sorted(set(sa))
+    if len(ss) == 2:
+        s0, s1 = ss
+        programs = {}
+        for c in range(8):
+            m = cl == c
+            i0 = m & (sa == s0); i1 = m & (sa == s1)
+            a = np.asarray(N[i0].mean(0)).ravel() if i0.any() else np.zeros(N.shape[1])
+            b = np.asarray(N[i1].mean(0)).ravel() if i1.any() else np.zeros(N.shape[1])
+            fc = np.log1p(a * 100) - np.log1p(b * 100)
+            up0 = np.argsort(fc)[::-1][:8]; up1 = np.argsort(fc)[::-1][:0:-1][:8]
+            programs[str(c)] = {"up_in_" + s0: [genes[i] for i in up0], "up_in_" + s1: [genes[i] for i in up1]}
+        json.dump(programs, open("data/programs.json", "w"), indent=1)
 topg = []
 for c in range(8):
     for mk in markers[str(c)][:5]:

@@ -1,7 +1,7 @@
 """Spatial (Visium) pipeline: multi-sample fetch from RAW.tar, spot QC,
 joint niche calling, peak-vs-regression programs, spatial portal + report."""
 
-import json, os
+import json, os, shutil
 
 
 SFETCH = r'''
@@ -33,7 +33,23 @@ for f in os.listdir("data"):
     if s:
         stars[s.group(1)] = f
 if not trios:
-    raise SystemExit("No per-sample matrix trios inside RAW.tar.")
+    h5s = {}
+    for f in os.listdir("data"):
+        m = re.match(r"(GSM\d+)_(.+)_feature_bc_matrix\.h5$", f)
+        if m:
+            h5s[m.group(1)] = {"name": m.group(2), "file": f}
+    if not h5s:
+        raise SystemExit("No per-sample matrix trios or feature_bc_matrix h5 files inside RAW.tar.")
+    samples = [{"id": gsm, "name": d["name"], "file": d["file"]} for gsm, d in sorted(h5s.items())]
+    json.dump({"accession": acc, "layout": "h5", "samples": samples,
+               "title": info.get("title", ""), "organism": info.get("taxon", ""),
+               "n_samples": info.get("n_samples", ""),
+               "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=" + acc}, open("fetch.json", "w"), indent=1)
+    print("RESULT " + json.dumps({
+        "dataset_title": info.get("title", ""), "organism": info.get("taxon", ""),
+        "samples": ["%s (%s)" % (s["name"], s["id"]) for s in samples],
+        "claim_dataset": ["Dataset %s (%s): %d h5 matrices (no spatial coordinates deposited) - %s" % (acc, info.get("title", ""), len(samples), ", ".join(s["name"] for s in samples)), "fetch.json"]}))
+    raise SystemExit(0)
 samples = []
 for gsm, d in sorted(trios.items()):
     sdir = os.path.join("data", gsm)
@@ -212,85 +228,120 @@ print("RESULT " + json.dumps({
 COLORS = ["#35d0a5", "#7db8ff", "#e0b45f", "#d97ab1", "#8fd977", "#c79bff", "#6fd3d9", "#e08a6d"]
 
 APP_JS_SPATIAL = r'''
-let D=null, sel=new Set(), cur=0, img=new Image(), view={s:1,x:0,y:0}, drag=null;
+let D=null, sel=new Set(), cur=0, img=new Image(), view={s:1,x:0,y:0}, drag=null, moved=false;
 const cv=document.getElementById("cv"), cx=cv.getContext("2d");
+const tip=document.getElementById("tip");
 function draw(){
-  if(!D||!img.complete)return;
+  if(!D)return;
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
   cx.save();cx.scale(devicePixelRatio,devicePixelRatio);
   const w=cv.clientWidth,h=cv.clientHeight;
-  const sc=Math.min(w/img.width,h/img.height)*view.s;
-  const ox=(w-img.width*sc)/2+view.x, oy=(h-img.height*sc)/2+view.y;
-  cx.globalAlpha=.4;cx.drawImage(img,ox,oy,img.width*sc,img.height*sc);cx.globalAlpha=1;
+  let ox,oy,sc;
+  if(img.complete&&img.src&&img.width){
+    sc=Math.min(w/img.width,h/img.height)*view.s;
+    ox=(w-img.width*sc)/2+view.x; oy=(h-img.height*sc)/2+view.y;
+    cx.globalAlpha=.4;cx.drawImage(img,ox,oy,img.width*sc,img.height*sc);cx.globalAlpha=1;
+  }
   const S=D.samples[cur];
+  if(!(img.complete&&img.width)){
+    const xs=S.spots.map(p=>p[0]),ys=S.spots.map(p=>p[1]);
+    const bx=Math.max(...xs)-Math.min(...xs)||1,by=Math.max(...ys)-Math.min(...ys)||1;
+    sc=Math.min(w/bx,h/by)*0.92*view.s;
+    ox=(w-bx*sc)/2-Math.min(...xs)*sc+view.x; oy=(h-by*sc)/2-Math.min(...ys)*sc+view.y;
+  }
+  view._ox=ox;view._oy=oy;view._sc=sc;
+  const sf=S.scalef||1;
   for(let c=0;c<D.niches.length;c++){
     if(!sel.has(c))continue;
     cx.fillStyle=D.niches[c].color;
     for(const p of S.spots){if(p[2]!==c)continue;
-      cx.beginPath();cx.arc(ox+p[0]*S.scalef*sc, oy+p[1]*S.scalef*sc, Math.max(1.6,2.2*sc),0,7);cx.fill();}
+      cx.beginPath();cx.arc(ox+p[0]*sf*sc, oy+p[1]*sf*sc, Math.max(1.6,2.2*sc),0,7);cx.fill();}
   }
   cx.restore();
 }
 function show(i){cur=i;const S=D.samples[i];
-  img.onload=draw;img.src=S.img;
-  document.getElementById("samp-name").textContent=S.name+" · "+S.spots.length.toLocaleString()+" spots";
-  document.querySelectorAll("#samps .chip").forEach((el,j)=>el.className="chip"+(j===i?" on":""));}
+  view={s:1,x:0,y:0};
+  if(S.img){img.onload=draw;img.src=S.img;}else{img=new Image();}
+  document.getElementById("hud").textContent=S.name+" - "+S.spots.length.toLocaleString()+" spots";
+  document.querySelectorAll("#samps button").forEach((el,j)=>el.className=j===i?"on":"");}
+function fit(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;draw();}
 fetch("data.json").then(r=>r.json()).then(d=>{
   D=d;
   document.getElementById("title").textContent=d.title;
   document.getElementById("meta").textContent=d.accession+" · "+d.organism;
   const sm=document.getElementById("samps");
-  d.samples.forEach((s,i)=>{const b=document.createElement("span");b.className="chip";b.textContent=s.name;b.onclick=()=>show(i);sm.appendChild(b);});
+  d.samples.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.onclick=()=>{show(i);fit();};sm.appendChild(b);});
   const lg=document.getElementById("legend");
   d.niches.forEach(c=>{sel.add(c.id);
-    const el=document.createElement("label");el.className="cl";
-    el.innerHTML=`<input type=checkbox checked> <i style="background:${c.color}"></i> N${c.id} <span class=dim>${c.size.toLocaleString()} spots</span>`;
-    el.querySelector("input").onchange=e=>{e.target.checked?sel.add(c.id):sel.delete(c.id);draw();};
+    const el=document.createElement("div");el.className="it";
+    el.innerHTML=`<span class=sw style="background:${c.color}"></span> ${c.label||("N"+c.id)} <span style="margin-left:auto;color:var(--dim)">${c.size.toLocaleString()}</span>`;
+    el.onclick=()=>{if(sel.has(c.id)){sel.delete(c.id);el.classList.add("off");}else{sel.add(c.id);el.classList.remove("off");}draw();};
     lg.appendChild(el);});
   const tb=document.getElementById("programs");
   d.niches.forEach(c=>{
     const tr=document.createElement("tr");
-    tr.innerHTML=`<td><i class=dot style="background:${c.color}"></i>N${c.id}</td><td class=mono>${(d.programs[c.id]||{}).up0||""}</td><td class=mono>${(d.programs[c.id]||{}).up1||""}</td>`;
+    tr.innerHTML=`<td><span class=sw style="display:inline-block;width:9px;height:9px;border-radius:99px;background:${c.color};margin-right:7px"></span>${c.label||("N"+c.id)}</td><td class=mono>${(d.programs[c.id]||{}).up0||""}</td><td class=mono>${(d.programs[c.id]||{}).up1||""}</td>`;
     tb.appendChild(tr);});
   document.getElementById("ph0").textContent="up in "+d.samples[0].name;
   document.getElementById("ph1").textContent="up in "+d.samples[1].name;
+  if(d.stats){const st=document.getElementById("stats");
+    d.stats.forEach(s=>{const el=document.createElement("div");el.className="stat2";el.innerHTML=`<span class=v>${s.v}</span><span class=k>${s.k}</span>`;st.appendChild(el);});}
   show(0);fit();
 });
-function fit(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;draw();}
-cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
-cv.addEventListener("pointermove",e=>{if(!drag)return;view.x+=e.clientX-drag.x;view.y+=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};draw();});
-cv.addEventListener("pointerup",()=>drag=null);
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=false;cv.setPointerCapture(e.pointerId);tip.style.display="none";});
+cv.addEventListener("pointermove",e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+    view.x+=dx;view.y+=dy;drag={x:e.clientX,y:e.clientY};draw();return;}
+  if(!D||view._sc==null)return;
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const S=D.samples[cur],sf=S.scalef||1;
+  let best=null,bd=1e9;
+  for(const p of S.spots){if(!sel.has(p[2]))continue;
+    const px=view._ox+p[0]*sf*view._sc,py=view._oy+p[1]*sf*view._sc;
+    const d=(px-mx)*(px-mx)+(py-my)*(py-my);
+    if(d<bd){bd=d;best=p;}}
+  if(best&&bd<144){
+    const n=D.niches[best[2]],pr=D.programs[best[2]]||{};
+    tip.innerHTML=`<b>${n.label||("N"+best[2])}</b> · spot<br><span style="color:var(--dim)">${D.samples[cur].name} program:</span> <span class=mono>${(cur===0?pr.up0:pr.up1)||""}</span>`;
+    tip.style.display="block";
+    const w=tip.offsetWidth,hh=tip.offsetHeight;
+    let x=e.clientX+14,y=e.clientY+14;
+    if(x+w>innerWidth-8)x=e.clientX-w-14; if(y+hh>innerHeight-8)y=e.clientY-hh-14;
+    tip.style.left=x+"px";tip.style.top=y+"px";
+  }else tip.style.display="none";
+});
+cv.addEventListener("pointerup",()=>{drag=null;});
+cv.addEventListener("pointerleave",()=>{tip.style.display="none";});
 cv.addEventListener("wheel",e=>{e.preventDefault();view.s*=e.deltaY<0?1.2:0.83;view.s=Math.min(Math.max(view.s,0.5),15);draw();},{passive:false});
+document.getElementById("zin").onclick=()=>{view.s=Math.min(view.s*1.3,15);draw();};
+document.getElementById("zout").onclick=()=>{view.s=Math.max(view.s/1.3,0.5);draw();};
+document.getElementById("zfit").onclick=()=>{view={s:1,x:0,y:0};draw();};
 addEventListener("resize",fit);
 '''
 
 INDEX_SPATIAL = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>__TITLE__</title><link rel=stylesheet href=house.css>
 <style>
-body{padding:0}.pg{max-width:1060px;margin:0 auto;padding:26px 22px 70px}
-h1{font-size:24px;margin:.2em 0 .3em}
-#cv{width:100%;height:56vh;min-height:340px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:14px;touch-action:none;cursor:grab}
-.cl{display:block;padding:5px 0;font-size:13.5px;cursor:pointer;color:var(--slate)}
-.cl:hover{color:var(--text)}
-.cl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 4px;vertical-align:-1px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:7px}
-input[type=checkbox]{width:auto;accent-color:var(--teal)}
-.chip{display:inline-flex;align-items:center;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--slate);font-size:13px;cursor:pointer;font-weight:550;margin-right:6px}
-.chip.on{color:var(--teal);border-color:rgba(53,208,165,.4)}
-.hdr{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
-.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 18px;margin:14px 0}
-.grid2{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+body{padding:0}.pg{max-width:1180px;margin:0 auto;padding:34px 44px 80px}
+h1{font-size:34px}
+#cv{height:60vh;min-height:380px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:6px}
 </style></head><body><div class=pg>
-<div class=hdr><div><div class=eyebrow>Artemis Resolve · Fibrosis progression-resolution switchboard</div>
-<h1 id=title>Loading&hellip;</h1><div class=muted id=meta></div></div>
+<div class=hdr><div><div class=eyebrow>__EYEBROW__</div>
+<h1 id=title>Loading&hellip;</h1><div class=dim id=meta style="font-family:var(--mono);font-size:12.5px"></div></div>
 <a class="btn ghost" href="../report.html">Run report</a></div>
-<div class=card><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-<span class=eyebrow style="font-size:10px">Condition</span><span id=samps></span><span class=dim id=samp-name style="margin-left:auto;font-size:13px"></span></div>
-<canvas id=cv></canvas></div>
-<div class=grid2><div class=card><h2>Niches</h2><div id=legend></div></div>
-<div class=card><h2>Programs per niche</h2><table><thead><tr><th>Niche</th><th id=ph0></th><th id=ph1></th></tr></thead><tbody id=programs></tbody></table></div></div>
-<p class=dim style="font-size:12.5px">Drag to pan, scroll to zoom. Niches were called jointly across both conditions; program lists are the top differential markers per niche per condition from this run's data.</p>
-</div><script src=app.js></script></body></html>"""
+<div class=stats id=stats style="grid-template-columns:repeat(3,1fr)"></div>
+<div class=tool><label>Condition</label><div class=seg id=samps></div>
+<span style="flex:1"></span><label>Drag to pan · scroll to zoom · hover a spot</label></div>
+<div class=stage><canvas id=cv></canvas>
+<div class=zoombtns><button id=zin>+</button><button id=zout>&#8722;</button><button id=zfit>&#8982;</button></div>
+<div class=legend><div class=t>Niches</div><div id=legend></div></div>
+<div class=hud id=hud></div></div>
+<div class=card style="margin-top:18px"><h2>Programs per niche</h2>
+<table><thead><tr><th>Niche</th><th id=ph0></th><th id=ph1></th></tr></thead><tbody id=programs></tbody></table>
+<p class=cap>__FOOTNOTE__</p></div>
+</div><div class=tip id=tip></div><script src=app.js></script></body></html>"""
 
 def build_portal(run_dir):
     import csv, json, os, shutil
@@ -307,22 +358,36 @@ def build_portal(run_dir):
         sf = json.load(open(os.path.join(run_dir, s["spatial_dir"], "scalefactors_json.json")))["tissue_lowres_scalef"]
         spots = [[float(r["x"]), float(r["y"]), int(r["niche"])] for r in rows if r["sample"] == s["name"]]
         samples.append({"id": s["id"], "name": s["name"], "img": img_name, "scalef": sf, "spots": spots})
+    names = {}
+    nn = os.path.join(run_dir, "data", "niche_names.json")
+    if os.path.exists(nn):
+        names = json.load(open(nn))
     niches = []
     for c in range(8):
-        niches.append({"id": c, "color": COLORS[c % len(COLORS)],
+        niches.append({"id": c, "color": COLORS[c % len(COLORS)], "label": names.get(str(c), "N%d" % c),
                        "size": sum(1 for r in rows if int(r["niche"]) == c)})
     prog = {}
     s0, s1 = fetch["samples"][0]["name"], fetch["samples"][1]["name"]
     for c in range(8):
         p = programs.get(str(c), {})
         prog[c] = {"up0": ", ".join(p.get("up_in_" + s0, [])[:6]), "up1": ", ".join(p.get("up_in_" + s1, [])[:6])}
-    json.dump({"accession": meta["accession"], "title": fetch.get("title", meta["accession"]),
+    payload = {"accession": meta["accession"], "title": fetch.get("title", meta["accession"]),
                "organism": fetch.get("organism", ""), "samples": samples, "niches": niches,
-               "programs": prog}, open(os.path.join(out, "data.json"), "w"), separators=(",", ":"))
+               "programs": prog}
+    if meta.get("stats"):
+        payload["stats"] = meta["stats"]
+    json.dump(payload, open(os.path.join(out, "data.json"), "w"), separators=(",", ":"))
     open(os.path.join(out, "app.js"), "w").write(APP_JS_SPATIAL)
-    open(os.path.join(out, "index.html"), "w").write(INDEX_SPATIAL.replace("__TITLE__", fetch.get("title", meta["accession"])))
+    eyebrow = meta.get("portal_eyebrow", "Artemis Resolve - Fibrosis progression-resolution switchboard")
+    footnote = ("Niches were called jointly across both conditions from the transcriptome alone; "
+                "program lists are the top differential markers per niche per condition from this run. "
+                "Niche labels are cluster IDs until marker-validated names are computed.")
+    doc = (INDEX_SPATIAL.replace("__TITLE__", fetch.get("title", meta["accession"]))
+           .replace("__EYEBROW__", eyebrow).replace("__FOOTNOTE__", footnote))
+    open(os.path.join(out, "index.html"), "w").write(doc)
     here = os.path.dirname(os.path.abspath(__file__))
-    shutil.copy(os.path.join(here, "house.css"), os.path.join(out, "house.css"))
+    for fn in ("house.css", "Inter.woff2", "SourceSerif4.woff2", "JetBrainsMono-400.woff2"):
+        shutil.copy(os.path.join(here, fn), os.path.join(out, fn))
 
 REPORT_SPATIAL_DOC = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Run report - __ACC__</title><style>__CSS__
@@ -366,17 +431,28 @@ def build_report(run_dir):
            .replace("__S0__", e(s0)).replace("__S1__", e(s1))
            .replace("__PROGROWS__", progrows).replace("__ROWS__", rows).replace("__STEPS__", steps_html))
     open(os.path.join(run_dir, "report.html"), "w").write(doc)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for fn in ("Inter.woff2", "SourceSerif4.woff2", "JetBrainsMono-400.woff2"):
+        shutil.copy(os.path.join(here, fn), os.path.join(run_dir, fn))
 
 def run_spatial(run):
     run.meta["status"] = "running"; run.save()
     run.emit("run", "Spatial run started. Depth: %s" % run.meta.get("depth", "standard"))
-    steps = [(1, "fetch", SFETCH), (2, "load_spots", LOAD_SPOTS), (3, "niches", NICHES), (4, "programs", PROGRAMS)]
+    run.run_step(1, "fetch", SFETCH)
+    fetch = json.load(open(os.path.join(run.dir, "fetch.json")))
+    if fetch.get("layout") == "h5":
+        from workbench import multih5
+        return multih5.finish(run, fetch)
+    steps = [(2, "load_spots", LOAD_SPOTS), (3, "niches", NICHES), (4, "programs", PROGRAMS)]
     if run.meta.get("depth") == "audited":
         steps.append((5, "audit", AUDIT_SPATIAL))
     for n, name, code in steps:
         run.run_step(n, name, code)
     n = steps[-1][0] + 1
     run.emit("step", "Step %d: portal" % n, step="portal", status="running")
+    fx = json.load(open(os.path.join(run.dir, "fetch.json")))
+    run.meta["stats"] = [{"v": f"{sm.get('spots', 0):,}", "k": "spots - " + sm["name"]} for sm in fx["samples"]] + [{"v": "8", "k": "niches, joint across conditions"}]
+    run.save()
     build_portal(run.dir)
     run.meta.setdefault("steps", []).append({"n": n, "name": "portal", "dir": "portal", "status": "done"})
     run.save(); run.emit("step", "Portal built.", step="portal", status="done")

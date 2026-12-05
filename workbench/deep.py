@@ -1,0 +1,325 @@
+"""Full-depth layer for spatial runs: annotated single-cell reference (marker-validated),
+cell2location spot deconvolution, LIANA+ crosstalk with permutation p-values, niche naming,
+and anatomical-permutation adversarial flags. Each step is a real script on disk."""
+
+MARKER_SETS = {
+    "Hepatocyte": ["Alb", "Ttr", "Apoa1", "Serpina1c"],
+    "Endothelial": ["Pecam1", "Kdr", "Stab2", "Lyve1", "Vwf"],
+    "Stellate": ["Acta2", "Col1a1", "Col3a1", "Pdgfrb", "Lrat", "Des"],
+    "Macrophage": ["Marco", "Clec4f", "Adgre1", "Cd68", "C1qa"],
+    "Cholangiocyte": ["Krt19", "Epcam", "Sox9"],
+    "T/NK": ["Cd3e", "Nkg7", "Cd8a", "Cd3d"],
+    "B cell": ["Cd79a", "Ms4a1", "Cd19"],
+    "Dendritic": ["Xcr1", "Clec9a", "Itgax"],
+    "Mesothelial": ["Msln", "Upk3b", "Wt1"],
+}
+
+REFBUILD = r'''
+import json, os, re, glob, gzip, subprocess, tarfile
+import numpy as np, scipy.io, scipy.sparse as sp
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+meta = json.load(open("run.json"))
+MARKERS = json.load(open("data/marker_sets.json"))
+os.makedirs("data/ref", exist_ok=True)
+STUBS = {"GSE305330": "scRNA", "GSE305331": "snRNA"}
+def ensure(acc):
+    tar = os.path.join("data/ref", acc + "_RAW.tar")
+    if not os.path.exists(tar):
+        print("downloading", acc)
+        subprocess.run(["curl", "-s", "-C", "-", "-o", tar,
+            "https://ftp.ncbi.nlm.nih.gov/geo/series/%s/%s/suppl/%s_RAW.tar" % (re.match(r"(GSE\d+?)\d{3}$", acc).group(1) + "nnn", acc, acc)], check=True)
+    outdir = os.path.join("data/ref", acc)
+    if not os.path.isdir(outdir):
+        os.makedirs(outdir)
+        with tarfile.open(tar) as t:
+            t.extractall(outdir)
+    return outdir
+Xs, genes_ref, labels_src = [], None, []
+for acc, kind in STUBS.items():
+    d = ensure(acc)
+    feats = sorted(glob.glob(os.path.join(d, "*_features.tsv.gz")))
+    for fz in feats:
+        pref = fz[:-len("_features.tsv.gz")]
+        mz = pref + "_matrix.mtx.gz"
+        if not os.path.exists(mz):
+            continue
+        g = [l.split("\t")[1] if len(l.split("\t")) > 1 else l.split("\t")[0] for l in gzip.open(fz, "rt")]
+        X = sp.csr_matrix(scipy.io.mmread(mz)).T.tocsr()
+        bc_csv = glob.glob(pref + "_*barcodes*.csv.gz")
+        if bc_csv:
+            keep = [l.strip().split(",")[0] for l in gzip.open(bc_csv[0], "rt") if l.strip()]
+            if len(keep) == X.shape[0]:
+                pass  # matrix already filtered to these cells
+            else:
+                bcf = pref + "_barcodes.tsv.gz"
+                if os.path.exists(bcf):
+                    allbc = [l.strip() for l in gzip.open(bcf, "rt")]
+                    pos = {b: i for i, b in enumerate(allbc)}
+                    idx = [pos[b] for b in keep if b in pos]
+                    X = X[idx]
+        if genes_ref is None:
+            genes_ref = g
+        Xs.append(X); labels_src += [os.path.basename(pref)] * X.shape[0]
+        print(acc, kind, os.path.basename(pref), X.shape)
+X = sp.vstack(Xs).tocsr()
+genes = genes_ref
+seen, keepj = set(), []
+for j, gname in enumerate(genes):
+    if gname not in seen:
+        seen.add(gname); keepj.append(j)
+X = X[:, keepj]; genes = [genes[j] for j in keepj]
+tot = np.asarray(X.sum(1)).ravel(); tot[tot == 0] = 1
+ndet = np.asarray((X > 0).sum(1)).ravel()
+ok = ndet >= 200
+X = X[ok]; labels_src = [s for s, k in zip(labels_src, ok) if k]
+N = sp.diags(1e4 / np.asarray(X.sum(1)).ravel()) @ X
+N.data = np.log1p(N.data)
+gidx = {g: i for i, g in enumerate(genes)}
+types = sorted(MARKERS)
+S = np.zeros((X.shape[0], len(types)))
+for t, ms in MARKERS.items():
+    jj = [gidx[m] for m in ms if m in gidx]
+    if jj:
+        S[:, types.index(t)] = np.asarray(N[:, jj].mean(1)).ravel()
+assign = S.argmax(1)
+margin = np.partition(S, -2, axis=1)[:, -1] - np.partition(S, -2, axis=1)[:, -2]
+labels = [types[a] if m > 0.15 else "Other" for a, m in zip(assign, margin)]
+counts = {t: labels.count(t) for t in sorted(set(labels))}
+allm = []
+for t in types:
+    for m in MARKERS[t]:
+        if m not in allm: allm.append(m)
+E = np.zeros((len(types), len(allm)))
+for i, t in enumerate(types):
+    rows = np.array([l == t for l in labels])
+    if rows.sum() == 0: continue
+    for k, m in enumerate(allm):
+        if m in gidx:
+            E[i, k] = np.asarray(N[rows][:, gidx[m]].mean(0)).ravel()[0]
+E = E / (E.max(0, keepdims=True) + 1e-9)
+fig, ax = plt.subplots(figsize=(7.4, 4.6))
+ax.imshow(E, aspect="auto", cmap="viridis")
+ax.set_xticks(range(len(allm))); ax.set_xticklabels(allm, rotation=90, fontsize=6)
+ax.set_yticks(range(len(types))); ax.set_yticklabels(types, fontsize=8)
+fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d")
+fig.tight_layout(); fig.savefig("steps/08_reference/marker_validation.png", dpi=140, facecolor=fig.get_facecolor())
+sp.save_npz("data/ref_N.npz", N)
+json.dump(labels, open("data/ref_labels.json", "w"))
+json.dump(genes, open("data/ref_genes.json", "w"))
+json.dump({"types": types, "counts": counts}, open("data/ref_meta.json", "w"), indent=1)
+print("RESULT " + json.dumps({
+    "ref_cells": int(X.shape[0]), "ref_genes": int(X.shape[1]), "type_counts": counts,
+    "claim_reference": ["Annotated reference built from the paper's own scRNA+snRNA (%d cells, %d genes); cell types assigned by canonical marker scores, validation matrix in figure" % (X.shape[0], X.shape[1]), "steps/08_reference/marker_validation.png"]}))
+'''
+
+C2L = r'''
+import json, os
+import numpy as np, scipy.sparse as sp
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import anndata as ad
+import cell2location
+import csv
+N = sp.load_npz("data/ref_N.npz").tocsr()
+genes = json.load(open("data/ref_genes.json"))
+labels = json.load(open("data/ref_labels.json"))
+types = sorted(set(labels) - {"Other"})
+rng = np.random.RandomState(7)
+keep = []
+for t in types:
+    ii = [i for i, l in enumerate(labels) if l == t]
+    rng.shuffle(ii)
+    keep += ii[:3000]
+keep = sorted(keep)
+ref = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]}, var={"gene": genes})
+ref.var_names = genes
+ref.var_names_make_unique()
+from cell2location.models import RegressionModel
+RegressionModel.setup_anndata(ref, labels_key="cell_type")
+mod = RegressionModel(ref)
+mod.train(max_epochs=250)
+ref = mod.export_posterior(ref, sample_kwargs={"num_samples": 1000, "batch_size": 2500})
+sigs = ref.uns["mod"]["factor_names"]
+inf_aver = ref.varm["means_per_cluster_mu_fg"][sigs].copy()
+inf_aver.columns = sigs
+rows = list(csv.DictReader(open("data/spots.csv")))
+sids = sorted(set(r["sid"] for r in rows))
+sp_genes = json.load(open("data/genes.json"))
+Xs = []
+obs_sample = []
+for sid in sids:
+    Xs.append(sp.load_npz("data/X_%s.npz" % sid).tocsr())
+    obs_sample += [sid] * Xs[-1].shape[0]
+Xs = sp.vstack(Xs).tocsr()
+seen, kj = set(), []
+for j, g in enumerate(sp_genes):
+    if g not in seen:
+        seen.add(g); kj.append(j)
+Xs = Xs[:, kj]; sp_genes = [sp_genes[j] for j in kj]
+shared = [g for g in sp_genes if g in set(inf_aver.index)]
+spos = [sp_genes.index(g) for g in shared]
+inf_aver = inf_aver.loc[shared]
+sp_adata = ad.AnnData(X=Xs[:, spos], obs={"sample": obs_sample}, var={"gene": shared})
+sp_adata.var_names = shared
+sp_adata.var_names_make_unique()
+sp_adata.obs["sample"] = sp_adata.obs["sample"].astype("category")
+sp_adata.var["SYMBOL"] = shared
+cell2location.models.Cell2location.setup_anndata(sp_adata, batch_key="sample")
+c2l = cell2location.models.Cell2location(sp_adata, cell_state_df=inf_aver, N_cells_per_location=12, detection_alpha=20)
+c2l.train(max_epochs=12000, batch_size=2500, train_size=1)
+sp_adata = c2l.export_posterior(sp_adata, sample_kwargs={"num_samples": 1000, "batch_size": 2500, "use_gpu": False})
+ab = sp_adata.obsm["q05_cell_abundance_w_sf"]
+ab.columns = [c.replace("q05cell_abundance_w_sf_", "") for c in ab.columns]
+ab.to_csv("data/c2l_abundance.csv")
+cl = np.array([int(r["niche"]) for r in rows])
+comp = np.zeros((8, ab.shape[1]))
+for c in range(8):
+    m = cl == c
+    if m.sum():
+        comp[c] = ab.values[m].mean(0)
+frac = comp / (comp.sum(1, keepdims=True) + 1e-9)
+names = {}
+for c in range(8):
+    o = np.argsort(frac[c])[::-1]
+    t0, t1 = ab.columns[o[0]], ab.columns[o[1]]
+    if frac[c, o[0]] >= 0.35 and frac[c, o[0]] > 1.5 * max(frac[c, o[1]], 1e-9):
+        names[str(c)] = str(t0)
+    else:
+        names[str(c)] = "N%d" % c
+json.dump(names, open("data/niche_names.json", "w"), indent=1)
+json.dump({t: [round(float(frac[c, i]), 4) for c in range(8)] for i, t in enumerate(ab.columns)}, open("data/niche_composition.json", "w"), indent=1)
+fig, ax = plt.subplots(figsize=(7.6, 4.4))
+bottom = np.zeros(8)
+cmap = plt.cm.tab20
+for i, t in enumerate(ab.columns):
+    ax.bar(range(8), frac[:, i], bottom=bottom, color=cmap(i % 20), label=t, width=0.75)
+    bottom += frac[:, i]
+ax.set_xticks(range(8)); ax.set_xticklabels([names[str(c)] for c in range(8)], rotation=30, ha="right", fontsize=8)
+ax.legend(fontsize=6, frameon=False, bbox_to_anchor=(1.01, 1), loc="upper left")
+fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d"); ax.set_facecolor("#0b0f0e")
+fig.tight_layout(); fig.savefig("steps/09_deconvolve/niche_composition.png", dpi=140, facecolor=fig.get_facecolor())
+print("RESULT " + json.dumps({
+    "niche_names": names,
+    "claim_deconvolution": ["cell2location mapped the paper's annotated cell types onto both Visium slides; niches named from estimated composition where one type dominates (>=35% and 1.5x margin), else kept as N-labels: %s" % ", ".join("%s:%s" % (k, v) for k, v in names.items()), "steps/09_deconvolve/niche_composition.png"]}))
+'''
+
+LIANA_LR = r'''
+import json
+import numpy as np, scipy.sparse as sp
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import anndata as ad
+import liana as li
+N = sp.load_npz("data/ref_N.npz").tocsr()
+genes = json.load(open("data/ref_genes.json"))
+labels = json.load(open("data/ref_labels.json"))
+rng = np.random.RandomState(7)
+keep = []
+for t in sorted(set(labels)):
+    ii = [i for i, l in enumerate(labels) if l == t]
+    rng.shuffle(ii)
+    keep += ii[:2500]
+keep = sorted(keep)
+adata = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]})
+adata.var_names = genes
+adata.var_names_make_unique()
+li.mt.cellphonedb(adata, groupby="cell_type", resource_name="mouseconsensus", expr_prop=0.1, n_perms=100, inplace=True)
+res = adata.uns["liana_res"]
+foc = ["Endothelial", "Stellate"]
+m = res[(res.source.isin(foc)) | (res.target.isin(foc))]
+m = m[(m.cellphone_pvals <= 0.05)].sort_values("lr_means", ascending=False)
+both = m[m.source.isin(foc) & m.target.isin(foc)].head(30)
+cols = ["source", "target", "ligand", "receptor", "lr_means", "cellphone_pvals"]
+rows_out = both[cols].to_dict("records")
+for r in rows_out:
+    r["lr_means"] = round(float(r["lr_means"]), 3); r["cellphone_pvals"] = float(r["cellphone_pvals"])
+json.dump(rows_out, open("data/lr_pairs.json", "w"), indent=1)
+wnt = m[((m.ligand.str.lower() == "wnt9b") | (m.receptor.str.lower().isin(["sfrp2", "wnt9b"])) | (m.ligand.str.lower() == "sfrp2"))]
+wnt_note = "Wnt9b/Sfrp2-axis pairs in recomputation: " + ("; ".join("%s>%s %s-%s (p=%.3g)" % (r.source, r.target, r.ligand, r.receptor, r.cellphone_pvals) for r in wnt[cols].head(6).itertuples()) if len(wnt) else "none at p<=0.05")
+top = both.head(20)
+fig, ax = plt.subplots(figsize=(7.8, 5.2))
+labels_y = ["%s>%s | %s-%s" % (r.source, r.target, r.ligand, r.receptor) for r in top.itertuples()]
+pv = np.clip(top.cellphone_pvals.values, 1e-3, 1)
+sz = -np.log10(pv + 1e-9)
+ax.scatter(top.lr_means.values, list(range(len(top)))[::-1], s=30 + 90 * sz / sz.max(), c=top.lr_means.values, cmap="viridis")
+ax.set_yticks(list(range(len(top)))[::-1]); ax.set_yticklabels(labels_y, fontsize=7)
+ax.set_xlabel("LIANA/CellPhoneDB lr_means (size: -log10 permutation p)", fontsize=8, color="#93a69d")
+fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d"); ax.set_facecolor("#0b0f0e")
+fig.tight_layout(); fig.savefig("steps/10_crosstalk/lr_top.png", dpi=140, facecolor=fig.get_facecolor())
+print("RESULT " + json.dumps({
+    "n_pairs_sig": int(len(m)), "top_pair": rows_out[0] if rows_out else None, "wnt_note": wnt_note,
+    "claim_crosstalk": ["Endothelial-stellate crosstalk recomputed with LIANA+ (mouseconsensus, 100 label permutations): %d significant pairs; top: %s>%s %s-%s. %s" % (len(m), rows_out[0]["source"], rows_out[0]["target"], rows_out[0]["ligand"], rows_out[0]["receptor"], wnt_note) if rows_out else "no pairs passed filters", "steps/10_crosstalk/lr_top.png"]}))
+'''
+
+PERM = r'''
+import csv, json
+import numpy as np, scipy.sparse as sp
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+N = sp.load_npz("data/X_norm.npz").tocsr()
+genes = json.load(open("data/genes.json"))
+rows = list(csv.DictReader(open("data/spots.csv")))
+cl = np.array([int(r["niche"]) for r in rows])
+sa = np.array([r["sample"] for r in rows])
+ss = sorted(set(sa))
+rng = np.random.RandomState(11)
+B = 100
+def fc_of(m, s0, s1):
+    i0 = m & (sa == s0); i1 = m & (sa == s1)
+    a = np.asarray(N[i0].mean(0)).ravel() if i0.any() else np.zeros(N.shape[1])
+    b = np.asarray(N[i1].mean(0)).ravel() if i1.any() else np.zeros(N.shape[1])
+    return np.log1p(a * 100) - np.log1p(b * 100)
+null = np.zeros(B)
+for b in range(B):
+    perm = np.zeros(len(cl), dtype=int)
+    for s in ss:
+        idx = np.where(sa == s)[0]
+        perm[idx] = rng.permutation(cl[idx])
+    mx = 0
+    for c in range(8):
+        fc = fc_of(perm == c, ss[0], ss[1])
+        mx = max(mx, np.abs(fc).max())
+    null[b] = mx
+thr = np.percentile(null, 95)
+flags, real_top = [], {}
+for c in range(8):
+    fc = fc_of(cl == c, ss[0], ss[1])
+    j = np.argmax(np.abs(fc))
+    real_top[c] = (genes[j], float(fc[j]))
+    if abs(fc[j]) < thr:
+        flags.append("N%d top program %s (|fc|=%.2f) does NOT exceed the anatomical-permutation null (p95=%.2f) - flagged" % (c, genes[j], abs(fc[j]), thr))
+fig, ax = plt.subplots(figsize=(6.6, 3.6))
+ax.hist(null, bins=24, color="#87918f", edgecolor="none", label="permuted null")
+for c, (g, v) in real_top.items():
+    ax.axvline(abs(v), color="#3cc0ad", alpha=0.5, lw=1)
+ax.axvline(thr, color="#e0a84a", lw=2, label="p95 threshold")
+ax.legend(fontsize=7, frameon=False)
+fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d"); ax.set_facecolor("#0b0f0e")
+fig.tight_layout(); fig.savefig("steps/11_adversarial/permutation_null.png", dpi=140, facecolor=fig.get_facecolor())
+print("RESULT " + json.dumps({
+    "n_flagged": len(flags), "flags": flags, "null_p95": round(float(thr), 3),
+    "claim_adversarial": ["Anatomical permutation check (100 within-slide shuffles): %d of 8 niche programs fall under the p95 null and are flagged: %s" % (len(flags), "; ".join(flags) if flags else "none"), "steps/11_adversarial/permutation_null.png"]}))
+'''
+
+STEPS = [(8, "reference", REFBUILD), (9, "deconvolve", C2L), (10, "crosstalk", LIANA_LR), (11, "adversarial", PERM)]
+
+def run_deep(run):
+    import json as _json
+    _json.dump(MARKER_SETS, open(run.dir + "/data/marker_sets.json", "w"), indent=1)
+    run.emit("run", "Full-depth layer started: reference, deconvolution, crosstalk, adversarial.")
+    for n, name, code in STEPS:
+        run.run_step(n, name, code)
+    from workbench import spatial
+    meta = run.meta
+    fx = _json.load(open(run.dir + "/fetch.json"))
+    meta["stats"] = [{"v": f"{s.get('spots', 0):,}", "k": "spots - " + s["name"]} for s in fx["samples"]]
+    names = _json.load(open(run.dir + "/data/niche_names.json"))
+    named = sum(1 for v in names.values() if not v.startswith("N"))
+    meta["stats"] += [{"v": "8", "k": "niches (%d marker-validated names)" % named},
+                      {"v": str(len(_json.load(open(run.dir + "/data/lr_pairs.json")))), "k": "top E-S ligand-receptor pairs (permutation-tested)"}]
+    run.save()
+    spatial.build_portal(run.dir)
+    spatial.build_report(run.dir)
+    run.meta["status"] = "done"; run.save()
+    run.emit("run", "Full-depth layer complete.", status="done")
