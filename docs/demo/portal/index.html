@@ -1,19 +1,23 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Aboral cell types of Clytia and coral larvae have shared features and link taurine to the regulation of settlement [scRNA-Seq]</title><link rel=stylesheet href=house.css>
 <style>
-body{padding:0}.wrap{padding-top:20px}
-#cv{width:100%;height:52vh;min-height:320px;background:#0d1311;border:1px solid var(--line);border-radius:14px;touch-action:none;cursor:grab}
-.cl{display:block;padding:5px 0;font-size:13.5px;cursor:pointer}
+body{padding:0}.pg{max-width:1060px;margin:0 auto;padding:26px 22px 70px}
+h1{font-size:24px;margin:.2em 0 .3em}
+#cv{width:100%;height:52vh;min-height:320px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:14px;touch-action:none;cursor:grab}
+.cl{display:block;padding:5px 0;font-size:13.5px;cursor:pointer;color:var(--slate)}
+.cl:hover{color:var(--text)}
 .cl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 4px;vertical-align:-1px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:7px}
 input[type=checkbox]{width:auto;accent-color:var(--teal)}
 .hdr{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
-</style></head><body><div class=wrap>
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 18px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+</style></head><body><div class=pg>
 <div class=hdr><div><div class=eyebrow>Artemis Analysis Workbench · Cell explorer</div>
-<h1 id=title style="font-size:26px">Loading…</h1><div class=slate id=meta></div></div>
+<h1 id=title>Loading&hellip;</h1><div class=muted id=meta></div></div>
 <a class="btn ghost" href="../report.html">Run report</a></div>
-<div class=panel style="padding:10px"><canvas id=cv></canvas></div>
-<div class="grid two"><div class=panel><h2 style="margin-top:0">Clusters</h2><div id=legend></div></div>
-<div class=panel><h2 style="margin-top:0">Markers</h2><table><thead><tr><th>Cluster</th><th>Cells</th><th>Top markers</th></tr></thead><tbody id=markers></tbody></table></div></div>
-<p class=slate style="font-size:12px">Drag to pan, scroll to zoom. Every figure and number here was computed by this run; code and data are in the run's Files view.</p>
+<div class=card style="padding:10px"><canvas id=cv></canvas></div>
+<div class=grid2><div class=card><h2>Clusters</h2><div id=legend></div></div>
+<div class=card><h2>Markers</h2><table><thead><tr><th>Cluster</th><th>Cells</th><th>Top markers</th></tr></thead><tbody id=markers></tbody></table></div></div>
+<p class=dim style="font-size:12.5px">Drag to pan, scroll to zoom. Every figure and number here was computed by this run; code and data are in the run's Files view.</p>
 </div><script src=app.js></script></body></html>
