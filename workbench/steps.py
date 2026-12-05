@@ -185,7 +185,9 @@ print("RESULT " + json.dumps({
 '''
 
 def run_all(run):
-    from workbench import portal, report
+    from workbench import portal, report, spatial
+    if spatial.looks_spatial(run.meta["accession"]):
+        return spatial.run_spatial(run)
     run.meta["status"] = "running"; run.save()
     run.emit("run", "Run started. Depth: %s" % run.meta.get("depth", "standard"))
     steps = [(1, "fetch", FETCH), (2, "load_qc", LOAD_QC), (3, "embed", EMBED), (4, "markers", MARKERS)]

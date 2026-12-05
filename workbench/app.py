@@ -230,7 +230,9 @@ def run_page(req: Request, rid: str, tab: str = "overview"):
     elif tab == "report":
         content = ("<iframe class=frame src='/runs/%s/files/report.html'></iframe>" % rid) if os.path.exists(os.path.join(run.dir, "report.html")) else "<div class=card><p class=dim>The report is written when the run completes.</p></div>"
     elif tab == "portal":
-        content = ("<p style='margin:14px 0'><a class=btn href='/runs/%s/files/portal/index.html'>Open the cell explorer &#8599;</a></p><iframe class=frame src='/runs/%s/files/portal/index.html'></iframe>" % (rid, rid)) if os.path.exists(os.path.join(run.dir, "portal", "index.html")) else "<div class=card><p class=dim>The explorer is built when the analysis steps finish.</p></div>"
+        spatial = os.path.exists(os.path.join(run.dir, "data", "spots.csv"))
+        label = "Open the switchboard &#8599;" if spatial else "Open the cell explorer &#8599;"
+        content = ("<p style='margin:14px 0'><a class=btn href='/runs/%s/files/portal/index.html'>" + label + "</a></p><iframe class=frame src='/runs/%s/files/portal/index.html'></iframe>") % (rid, rid) if os.path.exists(os.path.join(run.dir, "portal", "index.html")) else "<div class=card><p class=dim>The explorer is built when the analysis steps finish.</p></div>"
     elif tab == "evidence":
         ev = m.get("evidence", [])
         content = "<div class=card><h2>Evidence</h2><table><thead><tr><th>Claim</th><th>Artifact</th></tr></thead><tbody>%s</tbody></table></div>" % "".join(
