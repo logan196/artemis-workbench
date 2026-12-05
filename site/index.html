@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Artemis — Agentic Bioinformatics Workbench</title>
+<meta name="description" content="Parallel agentic bioinformatics workspaces with live 3D spatial atlases, Nextflow checks, and scientist review.">
+<meta property="og:title" content="Artemis — Agentic Bioinformatics Workbench">
+<meta property="og:description" content="Parallel bioinformatics workspaces with live 3D whole-brain MERFISH atlas, GBM spatial audit, and longitudinal DTI Nextflow viewer.">
+<link rel="icon" href="./assets/emblem.png">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./wow.css">
+</head>
+<body>
+<script>if(/nointro/.test(location.search)||sessionStorage.getItem("art-boot"))document.documentElement.className+=" noboot";try{sessionStorage.setItem("art-boot","1")}catch(e){}</script>
+<div class="boot"><div><img src="./assets/emblem.png" alt=""><b>Artemis</b><i>Agentic bioinformatics workbench</i></div></div>
+<div id="app" class="app">
+  <!-- LEFT SIDEBAR (Conductor / Orca workspace rail) -->
+  <aside id="sidebar" class="sidebar" aria-label="Studies and workspaces">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <img src="./assets/emblem.png" alt="Artemis" width="18" height="18">
+        <span>Artemis</span>
+        <span class="sb-ver">v0.9</span>
+      </div>
+      <button id="btnCollapseSb" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">◧</button>
+    </div>
+
+    <div class="sb-actions">
+      <button class="sb-act" id="btnHome"><span class="ico">⌂</span> Overview</button>
+      <button class="sb-act" id="btnNewRun"><span class="ico">+</span> New analysis</button>
+      <button class="sb-act" id="btnQuickSearch"><span class="ico">⌕</span> Search <kbd>⌘K</kbd></button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Pinned</div>
+      <div id="pinnedList" class="ws-list"></div>
+    </div>
+
+    <div class="sb-section sb-grow">
+      <div class="sb-label">Workspaces</div>
+      <div id="wsList" class="ws-list"></div>
+    </div>
+
+    <div class="sb-section sb-team">
+      <div class="sb-label">Lab &amp; Review</div>
+      <div class="team-row"><span class="av av-y">JY</span><span>Dr. Jacob Young</span><span class="t-role">PI</span></div>
+      <div class="team-row"><span class="av av-b">BG</span><span>Bella Germano</span><span class="t-role">Bio</span></div>
+      <div class="team-row"><span class="av av-l">LB</span><span>Logan Beharry</span><span class="t-role">Lead</span></div>
+    </div>
+
+    <div class="sb-foot">
+      <span class="env-pill"><i class="dot-live"></i> PUBLIC DATA</span>
+      <button id="btnFullscreenFromSb" class="link-quiet" title="Open 3D Whole-Brain Atlas full screen">3D Atlas ⤢</button>
+    </div>
+  </aside>
+
+  <!-- MOBILE TOP BAR -->
+  <div class="mob-bar" id="mobBar">
+    <button class="mob-menu" id="mobMenuBtn" aria-label="Open workspaces">☰</button>
+    <div class="mob-brand"><img src="./assets/emblem.png" alt="" width="16" height="16"><span id="mobTitle">whole-brain-3d</span></div>
+    <div class="mob-seg" role="tablist">
+      <button class="mob-tab" data-pane="agent" role="tab">Agent</button>
+      <button class="mob-tab on" data-pane="viewer" role="tab">Viewer</button>
+    </div>
+  </div>
+
+  <!-- CENTER PANE: Live Agentic Thread (Conductor style) -->
+  <section id="centerPane" class="center-pane" aria-label="Agent workspace">
+    <header class="pane-tabs" id="centerTabs"></header>
+
+    <div id="threadScroll" class="thread-scroll">
+      <div id="threadContent" class="thread-content"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div id="quickPrompts" class="quick-prompts"></div>
+      <form id="composer" class="composer">
+        <input id="promptInput" type="text" autocomplete="off" placeholder="Instruct Artemis (e.g. isolate Slc6a3 dopamine, slice coronal 7.0, compare AT9 vs AT4)…">
+        <div class="comp-bar">
+          <div class="comp-meta">
+            <span class="model-tag"><i class="dot-live"></i> Artemis Bio-Engine</span>
+            <span class="ctx-tag" id="compCtx">@allen-merfish</span>
+          </div>
+          <div class="comp-right">
+            <button type="button" class="icon-btn" id="btnAttachChip" title="Insert active dataset">@</button>
+            <button type="submit" class="send-btn" aria-label="Run command">↑</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RIGHT PANE: Interactive Scientific Viewer + Checks + Terminal -->
+  <section id="rightPane" class="right-pane" aria-label="Live viewer and checks">
+    <header class="rp-head">
+      <div class="rp-status" id="rpStatus"></div>
+      <div class="rp-head-acts">
+        <button id="btnExpandViewer" class="btn-subtle" title="Toggle full-screen viewer">⤢ Expand</button>
+      </div>
+    </header>
+
+    <div class="rp-subtabs" id="rpSubtabs" role="tablist">
+      <button class="rp-tab on" data-rtab="viewer" role="tab">Viewer</button>
+      <button class="rp-tab" data-rtab="checks" role="tab">Checks <span class="cnt" id="checksCnt"></span></button>
+      <button class="rp-tab" data-rtab="files" role="tab">Artifacts</button>
+      <button class="rp-tab" data-rtab="provenance" role="tab">Provenance</button>
+    </div>
+
+    <div class="rp-body">
+      <div id="rtabViewer" class="rtab-panel on"></div>
+      <div id="rtabChecks" class="rtab-panel"></div>
+      <div id="rtabFiles" class="rtab-panel"></div>
+      <div id="rtabProvenance" class="rtab-panel"></div>
+    </div>
+
+    <div class="term-drawer" id="termDrawer">
+      <div class="term-head">
+        <div class="term-tabs">
+          <button class="term-tab on" id="btnToggleTerm">⌄ Terminal</button>
+          <span class="term-cmd-preview" id="termPreview">nextflow · python3</span>
+        </div>
+        <div class="term-acts">
+          <button class="btn-run-sm" id="btnRunChecks" title="Re-run verification checks">▶ Run</button>
+        </div>
+      </div>
+      <pre id="termBody" class="term-body"></pre>
+    </div>
+  </section>
+</div>
+
+<!-- FULLSCREEN 3D ATLAS OVERLAY EXIT BAR (only shown in fullscreen atlas mode) -->
+<div id="fsTopBar" class="fs-topbar hidden">
+  <div class="fs-left">
+    <img src="./assets/emblem.png" alt="Artemis" width="18" height="18">
+    <span class="fs-title">Artemis</span>
+    <span class="fs-sep">/</span>
+    <span class="fs-sub">Whole-Brain Spatial Instrument · Allen MERFISH C57BL6J-638850</span>
+  </div>
+  <div class="fs-right">
+    <span class="fs-badge"><b id="fsCellCount">3,938,808</b> measured · <b id="fsRenderCount">…</b> live</span>
+    <button id="btnExitFullscreen" class="btn-subtle">⤡ Workbench</button>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE (⌘K) -->
+<div id="cmdModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Search workspaces and brain cell types">
+  <div class="modal-card">
+    <input id="cmdInput" type="text" placeholder="Search 338 brain subclasses, 8 genes, or jump to a workspace…" autocomplete="off">
+    <div id="cmdResults" class="cmd-results"></div>
+  </div>
+</div>
+
+<script src="./atlas3d.js"></script>
+<script src="./viewers.js"></script>
+<script src="./workbench.js"></script>
+</body>
+</html>
