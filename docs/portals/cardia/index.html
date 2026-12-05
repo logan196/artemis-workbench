@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Artemis CARDIA</title><link rel=stylesheet href=house.css>
+<style>body{padding:0}.pg{max-width:1060px;margin:0 auto;padding:26px 22px 70px}h1{font-size:24px;margin:.2em 0 .3em}
+#cv{width:100%;height:50vh;min-height:340px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:14px}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 18px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats div{font-family:'Source Serif 4',serif;font-size:28px}.stats span{display:block;font:11px 'JetBrains Mono',monospace;color:var(--slate);letter-spacing:.08em;text-transform:uppercase}
+#tip{position:fixed;pointer-events:none;background:rgba(10,14,13,.92);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font:12px 'JetBrains Mono',monospace;display:none}
+.pill{font:11px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:99px;border:1px solid var(--line2)}</style></head><body><div class=pg><div class=card style="border-color:rgba(224,168,74,.4);padding:10px 16px"><span class=eyebrow style="color:#e0a84a">First look, not finished</span> <span class=muted style="font-size:13px">Real deposited data, my own analysis. Read the limitations on this page before the figures.</span></div>
+<div class=eyebrow>Artemis CARDIA · Reproduce, then stress-test</div><h1 id=title></h1><div class=muted id=meta></div>
+<div class="card stats" id=stats></div>
+<div class=card style="padding:10px"><canvas id=cv></canvas></div>
+<div class=card><h2>Benchmark against the paper</h2><table><thead><tr><th>Gene</th><th>log2FC</th><th>FDR</th><th>FA1 / FA2 / FA3</th><th>|t| beats permutation null</th><th>Rank by p</th></tr></thead><tbody id=bench></tbody></table></div>
+<div class=card style="border-color:rgba(224,168,74,.4)"><div class=eyebrow style="color:#e0a84a">Limitations</div><ul id=lim style="margin:.4em 0 0 1.1em;font-size:13.5px;line-height:1.55"></ul></div>
+<p class=dim style="font-size:12.5px">Volcano of 18,090 genes, disease (FRDA) vs isogenic corrected. Teal: FDR&lt;0.05 and same sign in all 3 patients. Amber outline: beats the permutation null. Source GEO GSE305638. Code: analysis.py.</p>
+<div id=tip></div></div><script>
+fetch('data.json').then(r=>r.json()).then(d=>{
+const E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+title.textContent=d.title;meta.textContent=d.acc+' · human iPSC-cardiomyocytes · 18 libraries · 3 patients';
+stats.innerHTML=[[d.n.genes.toLocaleString(),'genes tested'],[d.n.fdr.toLocaleString(),'FDR < 0.05'],[d.n.strict,'FDR, |lfc|>1, 3/3 patients'],[d.n.null,'beat permutation null']].map(a=>`<div>${a[0]}<span>${a[1]}</span></div>`).join('');
+bench.innerHTML=d.bench.map(b=>`<tr><td class=mono>${b.g}</td><td>${b.log2FC_disease_vs_corrected.toFixed(2)}</td><td>&lt;0.001</td><td class=mono>${b.fc_FA1.toFixed(2)} / ${b.fc_FA2.toFixed(2)} / ${b.fc_FA3.toFixed(2)}</td><td>${b.null?'yes (|t|='+Math.abs(b.t).toFixed(1)+')':'no'}</td><td>${b.rank}</td></tr>`).join('');
+lim.innerHTML=d.lim.map(t=>'<li>'+E(t)+'</li>').join('');
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');let W,H,P=d.pts,xs=[-4,6],ys=[0,max()];
+function max(){return Math.ceil(Math.max(...P.map(p=>p[2]))/5)*5}
+const m=[46,16,30,40];
+function X(v){return m[0]+(v-xs[0])/(xs[1]-xs[0])*(W-m[0]-m[1])}function Y(v){return H-m[3]-(v-ys[0])/(ys[1]-ys[0])*(H-m[2]-m[3])}
+function draw(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
+cx.strokeStyle='rgba(255,255,255,.07)';cx.fillStyle='#93a69d';cx.font='11px JetBrains Mono';
+for(let v=-4;v<=6;v+=2){cx.beginPath();cx.moveTo(X(v),m[2]);cx.lineTo(X(v),H-m[3]);cx.stroke();cx.fillText(v,X(v)-4,H-m[3]+16)}
+for(let v=0;v<=ys[1];v+=5){cx.beginPath();cx.moveTo(m[0],Y(v));cx.lineTo(W-m[1],Y(v));cx.stroke();cx.fillText(v,12,Y(v)+4)}
+cx.fillText('log2 fold change, FRDA vs corrected',W/2-90,H-8);cx.save();cx.translate(10,H/2+40);cx.rotate(-Math.PI/2);cx.fillText('-log10 p',0,0);cx.restore();
+for(const p of P){cx.fillStyle=p[3]&&p[4]?'#3cc0ad':p[3]?'rgba(60,192,173,.35)':'rgba(147,166,157,.28)';cx.beginPath();cx.arc(X(p[1]),Y(p[2]),p[5]?3.2:1.8,0,7);cx.fill();if(p[5]){cx.strokeStyle='#e0a84a';cx.lineWidth=1;cx.stroke()}}
+for(const g of ['MEG3','PCDHGA10','FXN']){const p=P.find(q=>q[0]==g);cx.fillStyle='#e9f1ee';cx.font='12px JetBrains Mono';cx.fillText(g,X(p[1])+6,Y(p[2])-5)}}
+draw();addEventListener('resize',draw);
+cv.addEventListener('mousemove',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=100;for(const p of P){const dd=(X(p[1])-x)**2+(Y(p[2])-y)**2;if(dd<bd){bd=dd;best=p}}
+const t=document.getElementById('tip');if(best){t.style.display='block';t.style.left=e.clientX+12+'px';t.style.top=e.clientY+12+'px';t.textContent=best[0]+'  lfc '+best[1]+'  -log10p '+best[2]+'  cpm '+best[6]}else t.style.display='none'});
+cv.addEventListener('mouseleave',()=>tip.style.display='none');});
+</script></body></html>
