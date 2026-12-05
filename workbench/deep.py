@@ -105,8 +105,20 @@ def lean_mtx(mz, g):
     Z = (S - S[gd].mean(0)) / (S[gd].std(0) + 1e-6)  # per-type z-score: ambient RNA from abundant types no longer wins by default
     zt = np.argmax(Z, axis=1); zmax = Z[np.arange(nb), zt]
     RARE = {"Mesothelial", "Cholangiocyte", "Dendritic"}
-    lab_all = np.array([types_all[a] if (zv > (3.0 if types_all[a] in RARE else 1.5) and S[i, a] >= 0.25) else "Other"
-                        for i, (a, zv) in enumerate(zip(zt, zmax))])  # z-scored marker score + absolute floor; rare types need z>3
+    Mb = (M > 0).tocsr()
+    nmk = np.zeros((nb, len(types_all)), dtype=np.int16)
+    for t_i in range(len(types_all)):
+        cols = [k for k, j in enumerate(mk_idx) if t_i in mk_rows[j]]
+        if cols: nmk[:, t_i] = np.asarray(Mb[:, cols].sum(1)).ravel()
+    hep = types_all.index("Hepatocyte")
+    def _ok(i, a, zv):
+        t = types_all[a]
+        if zv <= (3.0 if t in RARE else 1.5) or S[i, a] < 0.25: return False
+        if t != "Hepatocyte":
+            if nmk[i, a] < 2: return False          # at least two distinct markers detected
+            if Z[i, hep] > 1.5: return False        # hepatocyte-high barcodes are ambient-contaminated, not a second type
+        return True
+    lab_all = np.array([types_all[a] if _ok(i, a, zv) else "Other" for i, (a, zv) in enumerate(zip(zt, zmax))])
     good = nd >= 500
     sel = []
     for t in sorted(set(lab_all)):
@@ -188,7 +200,7 @@ json.dump(genes, open("data/ref_genes.json", "w"))
 json.dump({"types": types, "counts": counts}, open("data/ref_meta.json", "w"), indent=1)
 print("RESULT " + json.dumps({
     "ref_cells": int(X.shape[0]), "ref_genes": int(X.shape[1]), "type_counts": counts,
-    "typing_method": "per-type z-scored marker score over barcodes with >=500 genes; label if z>1.5 (z>3 for Mesothelial/Cholangiocyte/Dendritic) and mean log1p marker score >=0.25; else Other. Up to 150 cells per type per sample, seeded random.",
+    "typing_method": "ambient-aware: per-type z-scored marker score; non-hepatocyte labels also need >=2 distinct markers detected and hepatocyte z<=1.5; score over barcodes with >=500 genes; label if z>1.5 (z>3 for Mesothelial/Cholangiocyte/Dendritic) and mean log1p marker score >=0.25; else Other. Up to 150 cells per type per sample, seeded random.",
     "claim_reference": ["Annotated reference built from the paper's own scRNA+snRNA (%d cells, %d genes); cell types assigned by canonical marker scores, validation matrix in figure" % (X.shape[0], X.shape[1]), "steps/08_reference/marker_validation.png"]}))
 '''
 
@@ -214,8 +226,9 @@ keep = sorted(keep)
 ref = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]}, var={"gene": genes})
 ref.var_names = genes
 ref.var_names_make_unique()
-import pandas as pd
+import pandas as pd, re as _re
 from scipy.optimize import nnls
+AMBIENT = _re.compile(r"^(Alb|Apo[a-z0-9]+|Mup[0-9]+|Fabp1|Ttr|Serpina[0-9a-z]+|Cyp[0-9a-z]+|Ahsg|Fgb|Fga|Fgg|Rbp4|Trf|Gm[0-9]+|mt-.*)$", _re.I)
 # NNLS DECONVOLUTION (not cell2location): cell2location's spatial model needs about 2 h and more than the 2 GB RAM of this
 # build machine, so spots are deconvolved by non-negative least squares against type signatures from the paper's own reference.
 types_k = sorted(set(labels[i] for i in keep))
@@ -230,7 +243,7 @@ sel_g = set()
 for k in range(sig.shape[1]):
     oth = np.delete(sig, k, 1).mean(1) + 0.5
     sc = sig[:, k] / oth
-    cand = np.where(sig[:, k] > 1.0)[0]
+    cand = np.array([j for j in np.where(sig[:, k] > 1.0)[0] if not AMBIENT.match(genes[j])], dtype=int)  # ambient/hepatocyte genes excluded as signatures
     sel_g |= set(cand[np.argsort(sc[cand])[::-1][:60]].tolist())
 sel_g = sorted(sel_g)
 sig_g = [ref_genes[j] for j in sel_g]
@@ -317,6 +330,9 @@ keep = sorted(keep)
 adata = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]})
 adata.var_names = genes
 adata.var_names_make_unique()
+import re as _re
+_amb = _re.compile(r"^(Alb|Apo[a-z0-9]+|Mup[0-9]+|Fabp1|Ttr|Serpina[0-9a-z]+|Cyp[0-9a-z]+|Ahsg|Fgb|Fga|Fgg|Rbp4|Trf)$", _re.I)
+adata = adata[:, [g for g in adata.var_names if not _amb.match(g)]].copy()  # ambient hepatocyte RNA is not signaling
 li.mt.cellphonedb(adata, groupby="cell_type", resource_name="mouseconsensus", expr_prop=0.1, n_perms=100, use_raw=False, inplace=True, verbose=False)
 res = adata.uns["liana_res"]
 foc = ["Endothelial", "Stellate"]
