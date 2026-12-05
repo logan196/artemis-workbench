@@ -411,7 +411,94 @@ print("RESULT " + json.dumps({
     "claim_adversarial": ["Anatomical permutation check (100 within-slide shuffles): %d of 8 niche programs fall under the p95 null and are flagged: %s" % (len(flags), "; ".join(flags) if flags else "none"), "steps/11_adversarial/permutation_null.png"]}))
 '''
 
-STEPS = [(8, "reference", REFBUILD), (9, "deconvolve", C2L), (10, "crosstalk", LIANA_LR), (11, "adversarial", PERM)]
+
+RESID = r'''
+import csv, json, re
+import numpy as np, scipy.sparse as sp, pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+AMB = re.compile(r"^(Alb|Apo[a-z0-9]+|Mup[0-9]+|Fabp1|Ttr|Serpina[0-9a-z]+|Cyp[0-9a-z]+|Ahsg|Fgb|Fga|Fgg|Rbp4|Trf|Gm[0-9]+|mt-.*)$", re.I)
+N = sp.load_npz("data/X_norm.npz").tocsr()
+genes = json.load(open("data/genes.json"))
+rows = list(csv.DictReader(open("data/spots.csv")))
+sa = np.array([r["sample"] for r in rows]); ss = sorted(set(sa))
+ab = pd.read_csv("data/c2l_abundance.csv", index_col=0)
+h = (ab["Hepatocyte"] / ab.sum(1).clip(lower=1e-9)).values
+# (a) bookkeeping: collinearity of the NNLS signature matrix (reference type means over specificity genes)
+Nr = sp.load_npz("data/ref_N.npz").tocsr(); rg = json.load(open("data/ref_genes.json")); rl = np.array(json.load(open("data/ref_labels.json")))
+ts = sorted(set(rl)); lib = np.asarray(Nr.sum(1)).ravel(); lib[lib == 0] = 1
+Rn = (sp.diags(1e4 / lib) @ Nr).tocsr()
+sig = np.stack([np.asarray(Rn[rl == t].mean(0)).ravel() for t in ts], 1)
+sel = set()
+for k in range(sig.shape[1]):
+    sc = sig[:, k] / (np.delete(sig, k, 1).mean(1) + 0.5)
+    cand = np.array([j for j in np.where(sig[:, k] > 1.0)[0] if not AMB.match(rg[j])])
+    sel |= set(cand[np.argsort(sc[cand])[::-1][:60]].tolist())
+A = sig[sorted(sel)]
+An = A / np.linalg.norm(A, axis=0)
+cond = float(np.linalg.cond(An))
+C = np.corrcoef(A.T); np.fill_diagonal(C, 0)
+iu = np.dstack(np.unravel_index(np.argsort(-np.abs(C).ravel()), C.shape))[0]
+pairs = []
+for i, j in iu:
+    if i < j and len(pairs) < 3: pairs.append("%s~%s r=%.2f" % (ts[i], ts[j], C[i, j]))
+# (b) residual niches: log expression with hepatocyte fraction (+ sample) regressed out
+keepg = [j for j, g in enumerate(genes) if not AMB.match(g)]
+Ns = N[:, keepg].tocsc(); Ns.data = np.log1p(Ns.data * 100).astype(np.float32)
+mu = np.asarray(Ns.mean(0)).ravel(); m2 = np.asarray(Ns.multiply(Ns).mean(0)).ravel()
+top = np.argsort(m2 - mu ** 2)[::-1][:2000]
+Xl = Ns[:, top].toarray().astype(np.float64); del Ns
+gk = [genes[keepg[j]] for j in top]
+D = np.column_stack([np.ones(len(h)), h, h ** 2] + [(sa == s).astype(float) for s in ss[1:]])
+beta, *_ = np.linalg.lstsq(D, Xl, rcond=None)
+R = Xl - D @ beta
+Z = PCA(15, random_state=0).fit_transform(R)
+rc = KMeans(6, n_init=10, random_state=0).fit_predict(Z)
+# (c) stratified null: shuffle residual-niche labels within (sample x hepatocyte-fraction quintile) strata
+q = np.digitize(h, np.quantile(h, [0.2, 0.4, 0.6, 0.8]))
+strata = [np.where((sa == s) & (q == k))[0] for s in ss for k in range(5)]
+def fc_of(m):
+    i0 = m & (sa == ss[0]); i1 = m & (sa == ss[1])
+    a = np.asarray(N[i0][:, keepg].mean(0)).ravel() if i0.sum() > 2 else np.zeros(len(keepg))
+    b = np.asarray(N[i1][:, keepg].mean(0)).ravel() if i1.sum() > 2 else np.zeros(len(keepg))
+    return np.log1p(a * 100) - np.log1p(b * 100)
+rng = np.random.RandomState(13); B = 100; null = np.zeros(B)
+for b in range(B):
+    perm = rc.copy()
+    for idx in strata:
+        if len(idx): perm[idx] = rc[rng.permutation(idx)]
+    null[b] = max(np.abs(fc_of(perm == c)).max() for c in range(6))
+thr = float(np.percentile(null, 95))
+kg = [genes[j] for j in keepg]
+flags, tops, passed = [], [], 0
+for c in range(6):
+    fc = fc_of(rc == c); j = int(np.argmax(np.abs(fc)))
+    ok = abs(fc[j]) > thr; passed += ok
+    tops.append({"niche": c, "n_spots": int((rc == c).sum()), "hep_frac_mean": round(float(h[rc == c].mean()), 3), "top_gene": kg[j], "abs_fc": round(float(abs(fc[j])), 2), "beats_null": bool(ok)})
+wn = [g for g in ["Wnt9b", "Sfrp2", "Rspo3", "Wnt2"] if g in genes]
+# LIANA bookkeeping: effect size = lr_means, p floored at 1/(n_perms+1)
+lp = json.load(open("data/lr_pairs.json"))
+for r in lp:
+    r["effect_lr_means"] = r["lr_means"]; r["p_floored"] = max(r["cellphone_pvals"], 1 / 101.0); r["at_permutation_floor"] = r["cellphone_pvals"] == 0
+json.dump(lp, open("data/lr_pairs.json", "w"), indent=1)
+out = {"decontamination": {"ambient_regex_excluded_from_nnls_signatures_liana_and_residual_niches": AMB.pattern, "typing": "2+ distinct markers, hepatocyte z<=1.5 for non-hepatocyte labels, rare types z>3, mean log1p marker score>=0.25, <=150 cells/type/sample seeded"},
+       "nnls_collinearity": {"signature_genes": int(A.shape[0]), "types": len(ts), "condition_number_unit_norm_columns": round(cond, 1), "most_correlated_signature_pairs": pairs, "stellate_reference_cells": int((rl == "Stellate").sum())},
+       "residual_niches": tops, "null_p95": round(thr, 3), "n_niches_beating_null": int(passed), "wnt_axis_genes_in_spatial_matrix": wn,
+       "liana": "effect=lr_means, p floored at 1/101 (100 perms); pairs at the floor flagged"}
+json.dump(out, open("data/residual_niche.json", "w"), indent=1)
+fig, ax = plt.subplots(figsize=(6.6, 3.6))
+ax.hist(null, bins=24, color="#87918f", edgecolor="none", label="stratified null")
+for t in tops: ax.axvline(t["abs_fc"], color="#3cc0ad", alpha=0.6, lw=1)
+ax.axvline(thr, color="#e0a84a", lw=2, label="p95"); ax.legend(fontsize=7, frameon=False)
+fig.patch.set_facecolor("#0b0f0e"); ax.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d")
+fig.tight_layout(); fig.savefig("steps/12_residual/residual_null.png", dpi=140, facecolor="#0b0f0e")
+msg = "Residual-niche attempt (hepatocyte fraction regressed out, null shuffled within sample x hepatocyte-quintile strata, 100 shuffles): %d of 6 residual niches exceed the p95 null (%.2f). NNLS signature condition number %.1f." % (passed, thr, cond)
+print("RESULT " + json.dumps({"passed": int(passed), "null_p95": thr, "cond": cond, "claim_residual": [msg, "steps/12_residual/residual_null.png"]}))
+'''
+
+STEPS = [(8, "reference", REFBUILD), (9, "deconvolve", C2L), (10, "crosstalk", LIANA_LR), (11, "adversarial", PERM), (12, "residual", RESID)]
 
 def run_deep(run):
     import json as _json
