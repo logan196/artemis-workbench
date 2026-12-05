@@ -31,6 +31,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{
   d.clusters.forEach(c=>sel.add(c.id));
   document.getElementById("title").textContent=d.title;
   document.getElementById("meta").textContent=d.accession+" · "+d.organism+" · "+d.cells.length.toLocaleString()+" cells · "+d.embedding;
+  if(d.limitations&&d.limitations.length){document.getElementById("lim").style.display="";document.getElementById("limlist").innerHTML=d.limitations.map(t=>"<li>"+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>").join("")}
   const lg=document.getElementById("legend");
   d.clusters.forEach(c=>{
     const el=document.createElement("label");el.className="cl";
@@ -75,6 +76,7 @@ input[type=checkbox]{width:auto;accent-color:var(--teal)}
 <div class=card style="padding:10px"><canvas id=cv></canvas></div>
 <div class=grid2><div class=card><h2>Clusters</h2><div id=legend></div></div>
 <div class=card><h2>Markers</h2><table><thead><tr><th>Cluster</th><th>Cells</th><th>Top markers</th></tr></thead><tbody id=markers></tbody></table></div></div>
+<div class=card id=lim style="display:none;border-color:rgba(224,168,74,.4)"><div class=eyebrow style="color:#e0a84a">Limitations</div><ul id=limlist style="margin:.4em 0 0 1.1em;font-size:13.5px;line-height:1.55"></ul></div>
 <p class=dim style="font-size:12.5px">Drag to pan, scroll to zoom. Every figure and number here was computed by this run; code and data are in the run's Files view.</p>
 </div><script src=app.js></script></body></html>"""
 
@@ -93,7 +95,7 @@ def build(run_dir):
     out = os.path.join(run_dir, "portal")
     os.makedirs(out, exist_ok=True)
     json.dump({"accession": meta["accession"], "title": fetch.get("title", meta["accession"]),
-               "organism": fetch.get("organism", ""), "embedding": embed,
+               "organism": fetch.get("organism", ""), "embedding": embed, "limitations": meta.get("limitations", []),
                "cells": cells, "clusters": clusters}, open(os.path.join(out, "data.json"), "w"), separators=(",", ":"))
     open(os.path.join(out, "app.js"), "w").write(APP_JS)
     open(os.path.join(out, "index.html"), "w").write(INDEX.replace("__TITLE__", fetch.get("title", meta["accession"])))
