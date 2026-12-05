@@ -409,7 +409,7 @@ function renderThread() {
 
 function renderRightMeta() {
   const ws = getWs();
-  const warnCount = ws.checks.filter(c => c.status === 'warn').length;
+  const warnCount = ws.checks.filter(c => c.status !== 'pass').length;
   const passCount = ws.checks.filter(c => c.status === 'pass').length;
   $('#rpStatus').innerHTML = `
     <span class="st-runid">${esc(ws.runId)}</span>
@@ -424,7 +424,7 @@ function renderRightMeta() {
     <div class="chk-item ${c.status}">
       <div><b>${esc(c.name)}</b><p>${esc(c.detail)}</p></div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
-        <span class="chk-badge ${c.status}">${c.status === 'pass' ? 'passed' : 'flagged'}</span>
+        <span class="chk-badge ${c.status}">${c.status === 'pass' ? (c.live ? 'verified live' : 'recorded') : (c.status === 'fail' ? 'failed' : 'flagged')}</span>
         ${c.fixLabel && c.status === 'warn' ? `<button class="btn-fix" data-chkfix="${idx}">${esc(c.fixLabel)}</button>` : ''}
       </div>
     </div>
@@ -711,9 +711,57 @@ $('#btnExitFullscreen').addEventListener('click', () => toggleFullscreen(false))
 $('#btnFullscreenFromSb').addEventListener('click', () => toggleFullscreen(true));
 $('#btnCollapseSb').addEventListener('click', () => $('#app').classList.toggle('sb-collapsed'));
 $('#btnToggleTerm').addEventListener('click', () => $('#termDrawer').classList.toggle('collapsed'));
-$('#btnRunChecks').addEventListener('click', () => {
+async function verifyAtlasLive(ws) {
+  // Real checks: re-read the manifest and every shard in this browser and recompute.
+  const t0 = performance.now();
+  const man = await (await fetch('./data/merfish_manifest.json', { cache: 'no-store' })).json();
+  const out = [];
+  const sum = a => a.reduce((x, y) => x + y.count, 0);
+  const tot = man.total_measured_cells;
+  out.push({ name: 'Manifest counts reconcile', ok: sum(man.neurotransmitters) === tot && sum(man.classes) === tot && sum(man.subclasses) === tot,
+    detail: `neurotransmitter, class and subclass counts each sum to ${tot.toLocaleString()} (computed now)` });
+  const nG = man.genes.length, nC = man.classes.length, nS = man.subclasses.length, nN = man.neurotransmitters.length;
+  let n = 0, bad = 0, oob = 0; const ntc = new Array(nN).fill(0), gpos = new Array(nG).fill(0);
+  const b = man.bounds_mm, sh = [];
+  for (const f of man.shards) {
+    const buf = await (await fetch('./data/' + f.file, { cache: 'no-store' })).arrayBuffer();
+    const dv = new DataView(buf); sh.push(buf.byteLength === f.bytes && buf.byteLength / man.record_bytes === f.count);
+    for (let o = 0; o < buf.byteLength; o += man.record_bytes) {
+      n++; const nt = dv.getUint8(o + 6), c = dv.getUint8(o + 7), sub = dv.getUint16(o + 8, true), g = dv.getUint32(o + 12, true);
+      if (nt >= nN || c >= nC || sub >= nS) bad++; else ntc[nt]++;
+      for (let k = 0; k < nG; k++) if (((g >>> (4 * k)) & 15) > 0) gpos[k]++;
+    }
+  }
+  out.push({ name: 'Shard integrity', ok: sh.every(Boolean) && n === man.rendered_cells && bad === 0,
+    detail: `${man.shards.length} shards, ${n.toLocaleString()} records, ${bad} invalid class/subclass/neurotransmitter indices; byte sizes match the manifest` });
+  let worst = 0, wname = '';
+  man.neurotransmitters.forEach((x, k) => {
+    const p = x.count / tot, e = p * n, sd = Math.sqrt(n * p * (1 - p)) || 1; const z = Math.abs(ntc[k] - e) / Math.max(sd, 1);
+    if (z > worst) { worst = z; wname = x.name; }
+  });
+  out.push({ name: 'Sample is representative of the full atlas', ok: worst < 4,
+    detail: `neurotransmitter mix in the ${n.toLocaleString()}-cell sample vs ${tot.toLocaleString()} cells: worst deviation ${worst.toFixed(1)} sd (${wname}); pass if under 4 sd` });
+  let gw = 0, gn = '';
+  man.genes.forEach((x, k) => { const p = x.positive_cells / tot, sd = Math.sqrt(n * p * (1 - p)) || 1; const z = Math.abs(gpos[k] - p * n) / sd; if (z > gw) { gw = z; gn = x.name; } });
+  out.push({ name: 'Gene positivity matches full data', ok: gw < 4,
+    detail: `fraction of cells with expression > 0 for all ${nG} genes, sample vs full: worst ${gw.toFixed(1)} sd (${gn}); ${man.genes.map((x, k) => x.name + ' ' + gpos[k].toLocaleString()).join(', ')}` });
+  return { out, n, ms: performance.now() - t0 };
+}
+$('#btnRunChecks').addEventListener('click', async () => {
   const ws = getWs();
-  appendTerminal(`$ artemis verify --workspace ${ws.name}\n[ok]  re-verified ${ws.checks.length} checks (${ws.checks.filter(c=>c.status==='pass').length} passed, ${ws.checks.filter(c=>c.status==='warn').length} flagged)`);
+  if (ws.id !== 'whole-brain-3d') {
+    appendTerminal(`$ artemis verify --workspace ${ws.name}\n[note] checks for this workspace are recorded from the original run. They are not recomputed in the browser.`);
+    return;
+  }
+  appendTerminal(`$ artemis verify --workspace ${ws.name}  # recomputed in this browser from the shipped shards`);
+  try {
+    const r = await verifyAtlasLive(ws);
+    r.out.forEach(c => appendTerminal(`[${c.ok ? 'ok' : 'FAIL'}]  ${c.name}: ${c.detail}`));
+    const keep = ws.checks.filter(c => !c.live);
+    ws.checks = r.out.map(c => ({ name: c.name, status: c.ok ? 'pass' : 'fail', detail: c.detail + ' · verified live', live: true })).concat(keep);
+    appendTerminal(`[done] ${r.out.filter(c => c.ok).length}/${r.out.length} live checks passed in ${(r.ms / 1000).toFixed(1)} s`);
+    renderRightMeta(); setRightTab('checks');
+  } catch (e) { appendTerminal('[FAIL] verification could not run: ' + e.message); }
 });
 $('#btnHome').addEventListener('click', () => selectWorkspace('whole-brain-3d'));
 $('#btnNewRun').addEventListener('click', () => { $('#promptInput').focus(); });
@@ -740,6 +788,7 @@ if (window.innerWidth <= 920) $('#termDrawer').classList.add('collapsed');
 const params = new URLSearchParams(location.search);
 selectWorkspace(params.get('ws') || 'whole-brain-3d');
 if (params.get('view') === 'atlas') toggleFullscreen(true);
+if (params.get('run') === 'checks') setTimeout(() => $('#btnRunChecks').click(), 1500);
 
 window.qaWorkbench = () => ({
   workspace: activeWsId,
