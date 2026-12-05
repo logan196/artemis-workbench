@@ -1,0 +1,276 @@
+{
+ "qc_columns": [
+  "run",
+  "cells_total",
+  "cells_pass",
+  "median_counts",
+  "median_genes",
+  "n_genes"
+ ],
+ "qc": [
+  [
+   "Xenium_Dataset1_290_Rep1",
+   434666,
+   413041,
+   87.0,
+   43.0,
+   290
+  ],
+  [
+   "Xenium_Dataset1_290_Rep2",
+   424230,
+   384553,
+   74.0,
+   38.0,
+   290
+  ],
+  [
+   "Xenium_Dataset2_290_Rep1",
+   424697,
+   386640,
+   89.0,
+   43.0,
+   290
+  ],
+  [
+   "Xenium_Dataset2_290_Rep2",
+   454968,
+   414363,
+   95.0,
+   45.0,
+   290
+  ]
+ ],
+ "cluster_top_markers": {
+  "0": [
+   "TRAC",
+   "PTPRC",
+   "CD3E",
+   "IL7R",
+   "CD3D",
+   "FYB1",
+   "CD44",
+   "JAK3"
+  ],
+  "1": [
+   "PIGR",
+   "AGR2",
+   "LGALS4",
+   "EPCAM",
+   "SPINK1",
+   "ITLN1",
+   "TNFRSF11A",
+   "C15orf48"
+  ],
+  "2": [
+   "HMGN2",
+   "KRT8",
+   "PIGR",
+   "CD8B",
+   "TREM1",
+   "GATA2",
+   "CSPG4",
+   "RTKN2"
+  ],
+  "3": [
+   "MZB1",
+   "SSR4",
+   "TNFRSF17",
+   "CD79A",
+   "GPR15",
+   "PECAM1",
+   "ITM2C",
+   "SEC61B"
+  ],
+  "4": [
+   "MS4A1",
+   "BANK1",
+   "CD19",
+   "PTPRC",
+   "CD79A",
+   "HLA-DRA",
+   "LTB",
+   "ZFP36L1"
+  ],
+  "5": [
+   "SELENOP",
+   "ADAMDEC1",
+   "A2M",
+   "COL3A1",
+   "LYZ",
+   "C1QC",
+   "COL1A2",
+   "C1QA"
+  ],
+  "6": [
+   "FABP1",
+   "PHGR1",
+   "AQP8",
+   "CEACAM1",
+   "CA4",
+   "LYPD8",
+   "KRT8",
+   "PLAC8"
+  ],
+  "7": [
+   "PHGR1",
+   "FABP1",
+   "LGALS4",
+   "SLC26A2",
+   "C15orf48",
+   "EPCAM",
+   "KRT8",
+   "ITM2C"
+  ],
+  "8": [
+   "SPARCL1",
+   "PLVAP",
+   "A2M",
+   "PECAM1",
+   "RGS5",
+   "TGFBR2",
+   "SPARC",
+   "VWF"
+  ],
+  "9": [
+   "OLFM4",
+   "AGR2",
+   "SPINK1",
+   "SPINK4",
+   "PIGR",
+   "MUC1",
+   "REG4",
+   "MKI67"
+  ],
+  "10": [
+   "MYH11",
+   "CALD1",
+   "COL1A1",
+   "COL3A1",
+   "COL6A2",
+   "COL1A2",
+   "A2M",
+   "GSN"
+  ],
+  "11": [
+   "F3",
+   "PDGFRA",
+   "POSTN",
+   "COL3A1",
+   "CXCL14",
+   "COL6A2",
+   "COL1A1",
+   "COL1A2"
+  ],
+  "12": [
+   "C3",
+   "COL1A2",
+   "COL1A1",
+   "COL3A1",
+   "PTGDS",
+   "CCDC80",
+   "SERPINF1",
+   "COL6A2"
+  ],
+  "13": [
+   "ITGAX",
+   "S100A9",
+   "S100A8",
+   "LYZ",
+   "CSF3R",
+   "FCER1G",
+   "PTPRC",
+   "IL1B"
+  ],
+  "14": [
+   "CEACAM6",
+   "KRT8",
+   "CEACAM1",
+   "PHGR1",
+   "REG4",
+   "S100P",
+   "AGR2",
+   "LGALS4"
+  ],
+  "15": [
+   "MMP1",
+   "COL3A1",
+   "COL1A1",
+   "COL1A2",
+   "MMP3",
+   "TIMP1",
+   "SPARC",
+   "COL6A2"
+  ],
+  "16": [
+   "CPA3",
+   "TPSB2",
+   "KIT",
+   "TPSAB1",
+   "MS4A2",
+   "GATA2",
+   "IL1RL1",
+   "HPGDS"
+  ],
+  "17": [
+   "SPARC",
+   "CRYAB",
+   "PLP1",
+   "S100B",
+   "COL1A2",
+   "CLU",
+   "GSN",
+   "CD59"
+  ],
+  "18": [
+   "CA7",
+   "PHGR1",
+   "FABP1",
+   "KRT8",
+   "LGALS4",
+   "CA4",
+   "EPCAM",
+   "SLC26A2"
+  ],
+  "19": [
+   "INSM1",
+   "MS4A8",
+   "DDC",
+   "CPE",
+   "TPH1",
+   "PIGR",
+   "SPINK1",
+   "EPCAM"
+  ],
+  "20": [
+   "CCL5",
+   "PHGR1",
+   "FABP1",
+   "LGALS4",
+   "KRT8",
+   "TRGC2",
+   "SLC26A2",
+   "C15orf48"
+  ],
+  "21": [
+   "MMRN1",
+   "LYVE1",
+   "PROX1",
+   "CD59",
+   "TGFBR2",
+   "PECAM1",
+   "APP",
+   "MAF"
+  ],
+  "22": [
+   "C3",
+   "APOE",
+   "CLU",
+   "FABP1",
+   "TMEM176A",
+   "A2M",
+   "SELENOP",
+   "TMEM176B"
+  ]
+ }
+}
