@@ -1,6 +1,6 @@
 """House-styled run report. Every claim links to the artifact that proves it.
 LLM narration is optional and labeled; numbers come only from step results."""
-import html, json, os, sys
+import html, json, os, shutil, sys
 
 def build(run_dir):
     meta = json.load(open(os.path.join(run_dir, "run.json")))
@@ -66,3 +66,5 @@ __NAV__
               .replace("__MEDG__", str(int(qc.get("median_genes_per_cell", 0)) or "?"))
               .replace("__NAV__", nav).replace("__ROWS__", rows).replace("__MROWS__", mrows).replace("__STEPS__", steps_html))
     open(os.path.join(run_dir, "report.html"), "w").write(doc)
+    for fn in ("Inter.woff2", "SourceSerif4.woff2", "JetBrainsMono-400.woff2"):
+        shutil.copy(os.path.join(here, fn), os.path.join(run_dir, fn))

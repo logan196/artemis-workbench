@@ -98,4 +98,5 @@ def build(run_dir):
     open(os.path.join(out, "app.js"), "w").write(APP_JS)
     open(os.path.join(out, "index.html"), "w").write(INDEX.replace("__TITLE__", fetch.get("title", meta["accession"])))
     here = os.path.dirname(os.path.abspath(__file__))
-    shutil.copy(os.path.join(here, "house.css"), os.path.join(out, "house.css"))
+    for fn in ("house.css", "Inter.woff2", "SourceSerif4.woff2", "JetBrainsMono-400.woff2"):
+        shutil.copy(os.path.join(here, fn), os.path.join(out, fn))

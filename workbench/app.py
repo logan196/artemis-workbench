@@ -45,6 +45,12 @@ def shell(title, body, active="new"):
 def css():
     return FileResponse(os.path.join(HERE, "house.css"), media_type="text/css")
 
+@app.get("/static/{fname}")
+def static_font(fname: str):
+    if fname in ("Inter.woff2", "SourceSerif4.woff2", "JetBrainsMono-400.woff2"):
+        return FileResponse(os.path.join(HERE, fname))
+    return PlainTextResponse("not found", status_code=404)
+
 @app.get("/static/live.js")
 def livejs():
     return FileResponse(os.path.join(HERE, "live.js"), media_type="application/javascript")
