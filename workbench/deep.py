@@ -51,23 +51,64 @@ def ensure(acc):
         with tarfile.open(tar) as t:
             t.extractall(outdir)
     return outdir
-Xs, genes_ref, labels_src = [], None, []
+Xs, genes_ref, labels_src, pre_labels = [], None, [], []
 import pandas as pd
-CAP = 2500  # cells kept per sample: this box has 2 GB RAM and 2 CPUs, so the reference is a seeded subsample
+CAP = 4000  # cells read per sample, then stratified by cell type (this box has 2 GB RAM and 2 CPUs)
+PER_TYPE = 150  # max cells kept per type per sample, so rare stellate/endothelial cells are not drowned by hepatocytes
+types_all = sorted(MARKERS)
+def annotate(Xr, g):
+    gi = {}
+    for j, gn in enumerate(g): gi.setdefault(gn, j)
+    n = np.asarray(Xr.sum(1)).ravel(); n[n == 0] = 1
+    Nn = (sp.diags((1e4 / n).astype(np.float32)) @ Xr).tocsr(); Nn.data = np.log1p(Nn.data)
+    S = np.zeros((Xr.shape[0], len(types_all)), dtype=np.float32)
+    for t, ms in MARKERS.items():
+        jj = [gi[m] for m in ms if m in gi]
+        if jj: S[:, types_all.index(t)] = np.asarray(Nn[:, jj].mean(1)).ravel()
+    top = np.argsort(S, axis=1)[:, -2:]
+    mar = S[np.arange(len(S)), top[:, 1]] - S[np.arange(len(S)), top[:, 0]]
+    return [types_all[a] if m > 0.15 else "Other" for a, m in zip(top[:, 1], mar)]
 rng = np.random.default_rng(7)
-def lean_mtx(mz, ncell_keep):
-    """Stream a gz MatrixMarket file; return cells x genes csr for a seeded random subset of well-detected barcodes."""
+def lean_mtx(mz, g):
+    """Stream a gz MatrixMarket file twice. Pass 1: per-barcode detected genes, total counts and marker-gene counts,
+    so every barcode is typed by canonical markers (not just a random few thousand). Then keep up to PER_TYPE cells per
+    type (random within type). Pass 2: collect only those cells. Memory stays small on a 2 GB box."""
     nskip = 0
     with gzip.open(mz, "rt") as f:
         line = f.readline(); nskip = 1
         while line.startswith("%"):
             line = f.readline(); nskip += 1
         ng, nb, nnz = [int(x) for x in line.split()]
-    nd = np.zeros(nb, dtype=np.int32)
-    for ch in pd.read_csv(mz, sep=" ", skiprows=nskip, header=None, chunksize=4_000_000, dtype=np.int32, usecols=[0, 1]):
-        nd += np.bincount(ch[1].values - 1, minlength=nb).astype(np.int32)
-    good = np.where(nd >= 500)[0]
-    sel = np.sort(rng.choice(good, size=min(ncell_keep, len(good)), replace=False)) if len(good) else good
+    gi = {}
+    for j, gn in enumerate(g): gi.setdefault(gn, j)
+    mk_rows = {}
+    for t, ms in MARKERS.items():
+        for m in ms:
+            if m in gi: mk_rows.setdefault(gi[m], set()).add(types_all.index(t))
+    mk_idx = np.array(sorted(mk_rows)); mk_pos = -np.ones(ng, dtype=np.int64); mk_pos[mk_idx] = np.arange(len(mk_idx))
+    nd = np.zeros(nb, dtype=np.int32); tot = np.zeros(nb, dtype=np.float64)
+    mr, mc, mv = [], [], []
+    for ch in pd.read_csv(mz, sep=" ", skiprows=nskip, header=None, chunksize=4_000_000, dtype=np.float32):
+        gg = ch[0].values.astype(np.int64) - 1; bb = ch[1].values.astype(np.int64) - 1; vv = ch[2].values
+        nd += np.bincount(bb, minlength=nb).astype(np.int32); tot += np.bincount(bb, weights=vv, minlength=nb)
+        m = mk_pos[gg] >= 0
+        mr.append(mk_pos[gg][m].astype(np.int32)); mc.append(bb[m].astype(np.int32)); mv.append(vv[m])
+    M = sp.csr_matrix((np.concatenate(mv), (np.concatenate(mc), np.concatenate(mr))), shape=(nb, len(mk_idx)))
+    t_safe = np.maximum(tot, 1.0)
+    Mn = sp.diags((1e4 / t_safe).astype(np.float32)) @ M; Mn = Mn.tocsr(); Mn.data = np.log1p(Mn.data)
+    S = np.zeros((nb, len(types_all)), dtype=np.float32)
+    for t_i in range(len(types_all)):
+        cols = [k for k, j in enumerate(mk_idx) if t_i in mk_rows[j]]
+        if cols: S[:, t_i] = np.asarray(Mn[:, cols].mean(1)).ravel()
+    top = np.argsort(S, axis=1)[:, -2:]
+    mar = S[np.arange(nb), top[:, 1]] - S[np.arange(nb), top[:, 0]]
+    lab_all = np.array([types_all[a] if mm > 0.15 else "Other" for a, mm in zip(top[:, 1], mar)])
+    good = nd >= 500
+    sel = []
+    for t in sorted(set(lab_all)):
+        ii = np.where((lab_all == t) & good)[0]
+        rng.shuffle(ii); sel += list(ii[:(60 if t == "Other" else PER_TYPE)])
+    sel = np.sort(np.array(sel, dtype=np.int64))
     remap = -np.ones(nb, dtype=np.int64); remap[sel] = np.arange(len(sel))
     rows, cols, vals = [], [], []
     for ch in pd.read_csv(mz, sep=" ", skiprows=nskip, header=None, chunksize=4_000_000, dtype=np.float32):
@@ -75,7 +116,7 @@ def lean_mtx(mz, ncell_keep):
         m = c >= 0
         rows.append(ch[0].values[m].astype(np.int32) - 1); cols.append(c[m].astype(np.int32)); vals.append(ch[2].values[m])
     r = np.concatenate(rows); c = np.concatenate(cols); v = np.concatenate(vals)
-    return sp.csr_matrix((v, (c, r)), shape=(len(sel), ng)), int(nb), int(len(good))
+    return sp.csr_matrix((v, (c, r)), shape=(len(sel), ng)), int(nb), int(good.sum()), list(lab_all[sel])
 for acc, kind in STUBS.items():
     d = ensure(acc)
     feats = sorted(glob.glob(os.path.join(d, "**", "*_features.tsv.gz"), recursive=True))
@@ -85,11 +126,12 @@ for acc, kind in STUBS.items():
         if not os.path.exists(mz):
             continue
         g = [l.split("\t")[1] if len(l.split("\t")) > 1 else l.split("\t")[0] for l in gzip.open(fz, "rt")]
-        X, nbar, ngood = lean_mtx(mz, CAP)
+        X, nbar, ngood, lab = lean_mtx(mz, g)
         if genes_ref is None:
             genes_ref = g
         elif len(g) != len(genes_ref):
             print("skip (gene count differs)", pref); continue
+        pre_labels += lab
         Xs.append(X); labels_src += [os.path.basename(pref)] * X.shape[0]
         print(acc, kind, os.path.basename(pref), "kept", X.shape[0], "of", ngood, "barcodes with >=500 genes (", nbar, "total )", flush=True)
 X = sp.vstack(Xs).tocsr()
@@ -102,8 +144,9 @@ X = X[:, keepj]; genes = [genes[j] for j in keepj]
 tot = np.asarray(X.sum(1)).ravel(); tot[tot == 0] = 1
 ndet = np.asarray((X > 0).sum(1)).ravel()
 ok = ndet >= 200
-X = X[ok]; labels_src = [s for s, k in zip(labels_src, ok) if k]
-N = sp.diags(1e4 / np.asarray(X.sum(1)).ravel()) @ X
+X = X[ok]; labels_src = [s for s, k in zip(labels_src, ok) if k]; pre_labels = [l for l, k in zip(pre_labels, ok) if k]
+Xraw = X.copy()
+N = (sp.diags((1e4 / np.asarray(X.sum(1)).ravel()).astype(np.float32)) @ X.astype(np.float32)).tocsr()
 N.data = np.log1p(N.data)
 gidx = {g: i for i, g in enumerate(genes)}
 types = sorted(MARKERS)
@@ -114,7 +157,7 @@ for t, ms in MARKERS.items():
         S[:, types.index(t)] = np.asarray(N[:, jj].mean(1)).ravel()
 assign = S.argmax(1)
 margin = np.partition(S, -2, axis=1)[:, -1] - np.partition(S, -2, axis=1)[:, -2]
-labels = [types[a] if m > 0.15 else "Other" for a, m in zip(assign, margin)]
+labels = list(pre_labels)  # annotated per sample before stratified subsampling
 counts = {t: labels.count(t) for t in sorted(set(labels))}
 allm = []
 for t in types:
@@ -135,6 +178,7 @@ ax.set_yticks(range(len(types))); ax.set_yticklabels(types, fontsize=8)
 fig.patch.set_facecolor("#0b0f0e"); ax.tick_params(colors="#93a69d")
 fig.tight_layout(); fig.savefig("steps/08_reference/marker_validation.png", dpi=140, facecolor=fig.get_facecolor())
 sp.save_npz("data/ref_N.npz", N)
+sp.save_npz("data/ref_X.npz", Xraw.astype(np.float32))
 json.dump(labels, open("data/ref_labels.json", "w"))
 json.dump(genes, open("data/ref_genes.json", "w"))
 json.dump({"types": types, "counts": counts}, open("data/ref_meta.json", "w"), indent=1)
@@ -151,7 +195,7 @@ import matplotlib.pyplot as plt
 import anndata as ad
 import cell2location
 import csv
-N = sp.load_npz("data/ref_N.npz").tocsr()
+N = sp.load_npz("data/ref_X.npz").tocsr()  # RAW counts: cell2location regression needs counts, not log data
 genes = json.load(open("data/ref_genes.json"))
 labels = json.load(open("data/ref_labels.json"))
 types = sorted(set(labels) - {"Other"})
@@ -160,11 +204,17 @@ keep = []
 for t in types:
     ii = [i for i, l in enumerate(labels) if l == t]
     rng.shuffle(ii)
-    keep += ii[:3000]
+    keep += ii[:500]
 keep = sorted(keep)
 ref = ad.AnnData(X=N[keep], obs={"cell_type": [labels[i] for i in keep]}, var={"gene": genes})
 ref.var_names = genes
 ref.var_names_make_unique()
+from cell2location.utils.filtering import filter_genes
+sel = filter_genes(ref, cell_count_cutoff=5, cell_percentage_cutoff2=0.03, nonz_mean_cutoff=1.12)
+ref = ref[:, sel].copy()
+if ref.n_vars > 6000:  # 2 GB box: keep the 6,000 highest-mean genes after the standard filter
+    mu = np.asarray(ref.X.mean(0)).ravel(); ref = ref[:, np.argsort(mu)[::-1][:6000]].copy()
+print("reference genes after cell2location filter:", ref.n_vars, "cells:", ref.n_obs, flush=True)
 from cell2location.models import RegressionModel
 RegressionModel.setup_anndata(ref, labels_key="cell_type")
 mod = RegressionModel(ref)
@@ -174,7 +224,7 @@ sigs = ref.uns["mod"]["factor_names"]
 inf_aver = ref.varm["means_per_cluster_mu_fg"][sigs].copy()
 inf_aver.columns = sigs
 rows = list(csv.DictReader(open("data/spots.csv")))
-sids = sorted(set(r["sid"] for r in rows))
+sids = sorted(set(r["sample"] for r in rows))
 sp_genes = json.load(open("data/genes.json"))
 Xs = []
 obs_sample = []
@@ -197,7 +247,7 @@ sp_adata.obs["sample"] = sp_adata.obs["sample"].astype("category")
 sp_adata.var["SYMBOL"] = shared
 cell2location.models.Cell2location.setup_anndata(sp_adata, batch_key="sample")
 c2l = cell2location.models.Cell2location(sp_adata, cell_state_df=inf_aver, N_cells_per_location=12, detection_alpha=20)
-c2l.train(max_epochs=12000, batch_size=2500, train_size=1)
+c2l.train(max_epochs=6000, batch_size=2500, train_size=1)
 sp_adata = c2l.export_posterior(sp_adata, sample_kwargs={"num_samples": 1000, "batch_size": 2500, "use_gpu": False})
 ab = sp_adata.obsm["q05_cell_abundance_w_sf"]
 ab.columns = [c.replace("q05cell_abundance_w_sf_", "") for c in ab.columns]
