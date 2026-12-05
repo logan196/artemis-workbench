@@ -1,0 +1,30 @@
+body{padding:0;margin:0}
+.pg{max-width:1060px;margin:0 auto;padding:26px 22px 80px}
+h1{font-size:26px;margin:.2em 0 .3em}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 18px;margin:14px 0}
+.warn{border-color:rgba(224,168,74,.4)}
+.warnE{color:#e0a84a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stats div{font-family:'Source Serif 4',serif;font-size:28px}
+.stats span{display:block;font:11px 'JetBrains Mono',monospace;color:var(--slate);letter-spacing:.08em;text-transform:uppercase}
+.tabs button{font:11px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;background:none;color:var(--slate);border:1px solid var(--line2);border-radius:99px;padding:5px 11px;margin:0 6px 8px 0;cursor:pointer;transition:all .25s}
+.tabs button:hover{border-color:#3cc0ad;color:#e9f1ee}
+.tabs button.on{color:#07090b;background:#3cc0ad;border-color:#3cc0ad}
+.cv{width:100%;height:58vh;min-height:380px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:14px;touch-action:none;cursor:grab;display:block}
+.dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:7px}
+.leg{font-size:12.5px;margin-top:8px;color:var(--slate);display:flex;flex-wrap:wrap;gap:4px 14px}
+.leg span{transition:opacity .25s}
+.tip{position:fixed;pointer-events:none;background:rgba(10,14,13,.92);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font:12px 'JetBrains Mono',monospace;z-index:9}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.hero{display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:center}
+.hero canvas{width:220px;height:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+a.pc{display:block;text-decoration:none;color:inherit;transition:transform .3s ease,border-color .3s ease;margin:0}
+a.pc:hover{transform:translateY(-4px);border-color:#3cc0ad}
+table td,table th{vertical-align:top}
+.tr{opacity:0;transform:translateX(-8px);animation:rowin .5s ease forwards}
+@keyframes rowin{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.tr{animation:none;opacity:1;transform:none}}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.hero canvas{display:none}}
+.pg h1,.pg .hero .muted{text-align:left}
