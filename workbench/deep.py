@@ -25,10 +25,26 @@ os.makedirs("data/ref", exist_ok=True)
 STUBS = {"GSE305330": "scRNA", "GSE305331": "snRNA"}
 def ensure(acc):
     tar = os.path.join("data/ref", acc + "_RAW.tar")
-    if not os.path.exists(tar):
-        print("downloading", acc)
-        subprocess.run(["curl", "-s", "-C", "-", "-o", tar,
-            "https://ftp.ncbi.nlm.nih.gov/geo/series/%s/%s/suppl/%s_RAW.tar" % (re.match(r"(GSE\d+?)\d{3}$", acc).group(1) + "nnn", acc, acc)], check=True)
+    url = "https://ftp.ncbi.nlm.nih.gov/geo/series/%s/%s/suppl/%s_RAW.tar" % (re.match(r"(GSE\d+?)\d{3}$", acc).group(1) + "nnn", acc, acc)
+    import time as _t
+    want = 0
+    for _ in range(10):
+        h = subprocess.run(["curl", "-sI", "-m", "30", url], capture_output=True, text=True).stdout
+        m = re.search(r"content-length:\s*(\d+)", h, re.I)
+        if m:
+            want = int(m.group(1)); break
+        _t.sleep(3)
+    if not want:
+        raise SystemExit("cannot read size of " + url)
+    for attempt in range(400):  # NCBI resets long transfers; resume until the file is exactly the advertised size
+        have = os.path.getsize(tar) if os.path.exists(tar) else 0
+        if have == want:
+            break
+        print("downloading", acc, have, "/", want, flush=True)
+        subprocess.run(["curl", "-s", "-C", "-", "--connect-timeout", "20", "-o", tar, url])
+        _t.sleep(1)
+    else:
+        raise SystemExit("download did not complete: " + acc)
     outdir = os.path.join("data/ref", acc)
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
