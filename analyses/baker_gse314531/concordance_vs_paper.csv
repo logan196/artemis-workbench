@@ -1,0 +1,6 @@
+class,gene,paper_direction,IR_vs_Sham_log2FC,IR_perm_p,EpFH_vs_IR_log2FC,EpFH_perm_p,IR_direction_concordant,EpFH_direction_concordant,paper_effect_size
+acinar,Ccn1,"IR up, Ep-FH down",1.63,0.1,-1.469,0.1,True,True,not stated in text; Fig 3/4/6 heatmaps and Fig S8/S9 not checked
+acinar,Sphk1,"IR up, Ep-FH down",0.973,0.1,-0.983,0.1,True,True,not stated in text; Fig 3/4/6 heatmaps and Fig S8/S9 not checked
+ductal_epithelial,Kremen2,"IR down, Ep-FH up",-1.407,0.1,0.814,0.1,True,True,not stated in text; Fig 3/4/6 heatmaps and Fig S8/S9 not checked
+ductal_epithelial,Robo2,"IR down, Ep-FH up",-1.601,0.1,1.084,0.1,True,True,not stated in text; Fig 3/4/6 heatmaps and Fig S8/S9 not checked
+myeloid,Wfdc18,"IR up, Ep-FH reverses (macrophage)",0.037,0.7,0.819,0.1,True,False,not stated in text; Fig 3/4/6 heatmaps and Fig S8/S9 not checked

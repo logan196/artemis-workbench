@@ -1,0 +1,12 @@
+,value
+cells_with_assigned_transcripts,131015.0
+cells_QC_A(>=100 tx),105627.0
+cells_QC_B(>=100 nuclear tx),33891.0
+pct_QC_A_cells_lost_under_B,67.9144536908177
+median_tx_per_cell_A,239.0
+median_tx_per_cell_B_among_QC_A,74.0
+frac_transcripts_overlapping_nucleus,0.3066228095453769
+pct_class_changed_among_cells_QC_both,32.400932400932405
+pct_class_changed_among_typed_in_both,11.230158730158731
+pct_typed_A,88.18673255891014
+pct_typed_B,75.29432592723731

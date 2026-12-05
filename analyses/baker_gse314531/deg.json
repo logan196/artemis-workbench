@@ -1,0 +1,596 @@
+{
+ "contrasts": [
+  {
+   "cls": "Acinar",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": -1.469,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.983,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.268,
+     "padj": 0.2,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": -0.467,
+     "padj": 0.2,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.317,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Acinar",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": 1.63,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": 0.973,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.623,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 1.068,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -0.492,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Ductal",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": -1.602,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.636,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.814,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 1.084,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": -0.12,
+     "padj": 0.6,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Ductal",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": 2.161,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": 0.688,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -1.407,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -1.601,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.542,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Endothelial",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Wfdc18",
+     "lfc": 1.376,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.628,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.635,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.467,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.092,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Endothelial",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Sphk1",
+     "lfc": 0.773,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -0.115,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.5,
+     "padj": 0.9,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.034,
+     "padj": 0.9,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": -0.354,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Stromal",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Sphk1",
+     "lfc": -0.612,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.64,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.114,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.218,
+     "padj": 0.7,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.395,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Stromal",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Sphk1",
+     "lfc": 0.587,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.251,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.559,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.432,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": 0.164,
+     "padj": 0.6,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "NK",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Sphk1",
+     "lfc": -1.932,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": 2.093,
+     "padj": 0.2,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -1.563,
+     "padj": 0.2,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 2.359,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.69,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "NK",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": -1.416,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": -0.839,
+     "padj": 0.5,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.293,
+     "padj": 0.7,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -1.664,
+     "padj": 0.9,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -0.618,
+     "padj": 0.9,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Macrophage",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Wfdc18",
+     "lfc": 0.819,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.5,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 0.899,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.141,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.278,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Macrophage",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Kremen2",
+     "lfc": -1.009,
+     "padj": 0.2,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.05,
+     "padj": 0.7,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.037,
+     "padj": 0.7,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.718,
+     "padj": 0.9,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.026,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Myoepithelial",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": -1.135,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": 1.105,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.972,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.115,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.067,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Myoepithelial",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Kremen2",
+     "lfc": -1.913,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": 0.582,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": -0.984,
+     "padj": 0.3,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": 0.212,
+     "padj": 0.5,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.549,
+     "padj": 0.8,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Glial",
+   "name": "IR+Ep-FH vs IR",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Wfdc18",
+     "lfc": 1.684,
+     "padj": 0.4,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": -0.439,
+     "padj": 0.5,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Ccn1",
+     "lfc": -0.161,
+     "padj": 0.6,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -1.179,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.85,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  },
+  {
+   "cls": "Glial",
+   "name": "IR vs SHAM",
+   "note": "Section-level pseudobulk (3 v 3 sections), headline genes only. lfc = log2 of group-mean CPM (+1). padj field holds the exact permutation p, NOT an FDR; smallest achievable value is 0.1. First look, not finished.",
+   "genes": [
+    {
+     "g": "Ccn1",
+     "lfc": 3.663,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Sphk1",
+     "lfc": 1.894,
+     "padj": 0.1,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Robo2",
+     "lfc": 0.826,
+     "padj": 0.5,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Kremen2",
+     "lfc": -0.156,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    },
+    {
+     "g": "Wfdc18",
+     "lfc": -0.404,
+     "padj": 1.0,
+     "p_type": "exact permutation p (min 0.1), not FDR"
+    }
+   ]
+  }
+ ]
+}

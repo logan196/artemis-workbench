@@ -1,0 +1,10 @@
+A,acinar,ductal_epithelial,endothelial,fibroblast,lymphoid_T_B_NK,myeloid,myoepi_pericyte_SMC,neural_glia,unassigned
+acinar,8854,560,66,141,44,114,198,91,1538
+ductal_epithelial,773,8810,11,12,9,69,29,46,3548
+endothelial,6,0,248,3,3,1,2,0,15
+fibroblast,78,34,17,1023,4,35,15,13,200
+lymphoid_T_B_NK,0,1,0,0,34,0,0,0,10
+myeloid,29,19,3,20,2,711,4,0,156
+myoepi_pericyte_SMC,23,29,2,4,2,7,414,14,112
+neural_glia,10,4,0,0,0,0,0,39,17
+unassigned,1198,1049,54,113,24,171,166,63,2777

@@ -1,0 +1,149 @@
+{
+ "note": "FIRST LOOK, NOT FINISHED. Fractions are shares of QC-passing cells (>=100 counts, >=20 genes) per section, typed by marker-score argmax on the 5,006-gene Xenium panel; the \"unassigned\" share is not shown in the 8 classes. Typing is unvalidated against the authors' annotation. Approximations: myeloid is shown as macrophage; lymphoid T/B/NK is shown as nk; fibroblast as stromal. Group labels come from GEO treatment fields; whether sections are separate animals is unverified.",
+ "samples": [
+  {
+   "id": "GSM9401276",
+   "label": "SHAM_CONTROL",
+   "group": "SHAM",
+   "fractions": {
+    "acinar": 0.59383,
+    "ductal": 0.21558,
+    "endothelial": 0.0077,
+    "glial": 0.00178,
+    "macrophage": 0.01708,
+    "myoepithelial": 0.01591,
+    "nk": 0.00092,
+    "stromal": 0.02907
+   },
+   "unassigned": 0.11813
+  },
+  {
+   "id": "GSM9401279",
+   "label": "16w_06y_SMG3",
+   "group": "SHAM",
+   "fractions": {
+    "acinar": 0.46902,
+    "ductal": 0.29406,
+    "endothelial": 0.00931,
+    "glial": 0.00257,
+    "macrophage": 0.01063,
+    "myoepithelial": 0.02176,
+    "nk": 0.00088,
+    "stromal": 0.0266
+   },
+   "unassigned": 0.16517
+  },
+  {
+   "id": "GSM9401281",
+   "label": "16w_06y_SMG4",
+   "group": "SHAM",
+   "fractions": {
+    "acinar": 0.51459,
+    "ductal": 0.24219,
+    "endothelial": 0.02176,
+    "glial": 0.00441,
+    "macrophage": 0.0165,
+    "myoepithelial": 0.01968,
+    "nk": 0.0117,
+    "stromal": 0.02476
+   },
+   "unassigned": 0.14441
+  },
+  {
+   "id": "GSM9401277",
+   "label": "IRRADIATED_DAY_60",
+   "group": "IR",
+   "fractions": {
+    "acinar": 0.44427,
+    "ductal": 0.17195,
+    "endothelial": 0.04006,
+    "glial": 0.00259,
+    "macrophage": 0.0424,
+    "myoepithelial": 0.02643,
+    "nk": 0.04387,
+    "stromal": 0.05538
+   },
+   "unassigned": 0.17304
+  },
+  {
+   "id": "GSM9401280",
+   "label": "15gy_D60_SMG4",
+   "group": "IR",
+   "fractions": {
+    "acinar": 0.46937,
+    "ductal": 0.21756,
+    "endothelial": 0.03154,
+    "glial": 0.00348,
+    "macrophage": 0.0295,
+    "myoepithelial": 0.02853,
+    "nk": 0.0279,
+    "stromal": 0.03932
+   },
+   "unassigned": 0.15279
+  },
+  {
+   "id": "GSM9401284",
+   "label": "15gy_D60_SMG5",
+   "group": "IR",
+   "fractions": {
+    "acinar": 0.57688,
+    "ductal": 0.17022,
+    "endothelial": 0.02508,
+    "glial": 0.00159,
+    "macrophage": 0.02513,
+    "myoepithelial": 0.01688,
+    "nk": 0.01819,
+    "stromal": 0.02851
+   },
+   "unassigned": 0.13753
+  },
+  {
+   "id": "GSM9401278",
+   "label": "EPFH_DAY_60",
+   "group": "EPFH",
+   "fractions": {
+    "acinar": 0.60272,
+    "ductal": 0.21578,
+    "endothelial": 0.00891,
+    "glial": 0.00101,
+    "macrophage": 0.01033,
+    "myoepithelial": 0.01356,
+    "nk": 0.0005,
+    "stromal": 0.0244
+   },
+   "unassigned": 0.1228
+  },
+  {
+   "id": "GSM9401283",
+   "label": "EpFH_D60-1",
+   "group": "EPFH",
+   "fractions": {
+    "acinar": 0.63956,
+    "ductal": 0.18455,
+    "endothelial": 0.00934,
+    "glial": 0.00164,
+    "macrophage": 0.00928,
+    "myoepithelial": 0.01372,
+    "nk": 0.00057,
+    "stromal": 0.01272
+   },
+   "unassigned": 0.12862
+  },
+  {
+   "id": "GSM9401282",
+   "label": "EpH_D60-2",
+   "group": "EPFH",
+   "fractions": {
+    "acinar": 0.4934,
+    "ductal": 0.19425,
+    "endothelial": 0.03055,
+    "glial": 0.00414,
+    "macrophage": 0.02941,
+    "myoepithelial": 0.02753,
+    "nk": 0.03165,
+    "stromal": 0.03751
+   },
+   "unassigned": 0.15156
+  }
+ ]
+}
