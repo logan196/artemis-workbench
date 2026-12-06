@@ -1,0 +1,26 @@
+{
+ "genes": [
+  "KRT14",
+  "TP63",
+  "ACTA2",
+  "KRT5",
+  "KRT15",
+  "KRT8",
+  "EPCAM",
+  "COL1A1",
+  "LUM",
+  "PDGFRA",
+  "PECAM1",
+  "VWF",
+  "CDH5",
+  "CD68",
+  "VIM",
+  "CDH2",
+  "MKI67",
+  "ACTB",
+  "TBP",
+  "HPRT1",
+  "PPIA"
+ ],
+ "cells": 382507
+}

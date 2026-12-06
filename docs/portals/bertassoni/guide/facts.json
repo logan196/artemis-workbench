@@ -1,0 +1,801 @@
+{
+ "source": "analysis/out (verbatim copies)",
+ "qc": {
+  "n_bins_total": 702244,
+  "n_bins_in_tissue": 388785,
+  "n_bins_out_tissue": 313459,
+  "out_tissue_has_matrix_data": false,
+  "out_tissue_note": "GEO deposition's 8um matrix contains only the 388785 bins Space Ranger flagged in_tissue==1 (verified exact barcode-set match in build_cache.py log). The 313459 in_tissue==0 bins have zero rows in the provided matrix -- there is no UMI value to report for them beyond 0 by construction. A true tissue-vs-glass UMI comparison is therefore NOT possible from this deposition; what IS possible and reported below is in_tissue-flagged bins split into zero-UMI vs nonzero-UMI, since Space Ranger's image-based in_tissue call is a coarse capture-area mask, not a cell-footprint mask (see step 2).",
+  "total_umis_in_tissue": 7286440,
+  "umi_per_bin_in_tissue": {
+   "n": 388785,
+   "mean": 18.741566675669073,
+   "median": 17.0,
+   "IQR_25_75": [
+    11.0,
+    25.0
+   ],
+   "p5_p95": [
+    3.0,
+    38.0
+   ],
+   "max": 918,
+   "n_zero_umi_bins": 6278,
+   "frac_zero_umi_bins": 0.0161477423254498
+  },
+  "genes_per_bin_in_tissue": {
+   "n": 388785,
+   "mean": 18.243232120580785,
+   "median": 17.0,
+   "IQR_25_75": [
+    11.0,
+    24.0
+   ],
+   "p5_p95": [
+    3.0,
+    37.0
+   ],
+   "max": 703
+  },
+  "n_genes_detected_any_bin": 17654,
+  "n_genes_in_panel": 18085
+ },
+ "spillover": {
+  "section_3a_spillover_fraction": {
+   "n_in_tissue_bins": 388785,
+   "n_footprint_bins": 8097,
+   "n_ring_bins_1bin_dilation": 28194,
+   "n_bins_outside_footprint_and_ring": 352494,
+   "total_umi_in_tissue": 7286440,
+   "umi_in_footprint": 454795,
+   "umi_in_1bin_ring": 865202,
+   "umi_outside_footprint_only": 6831645,
+   "frac_umi_outside_footprint": 0.9375833740482321,
+   "umi_outside_footprint_and_ring": 5966443,
+   "frac_umi_outside_footprint_and_ring": 0.8188419859355186
+  },
+  "section_3a_threshold_sensitivity": [
+   {
+    "percentile": 90,
+    "threshold_umi": 33.00000000000001,
+    "area_fraction_footprint": 0.1005697236261687,
+    "umi_fraction_in_footprint": 0.22151022996140776,
+    "umi_fraction_outside_footprint": 0.7784897700385922,
+    "density_enrichment_footprint_vs_mean": 2.202553830065113
+   },
+   {
+    "percentile": 93,
+    "threshold_umi": 36.0,
+    "area_fraction_footprint": 0.07032164306750517,
+    "umi_fraction_in_footprint": 0.16677252540335197,
+    "umi_fraction_outside_footprint": 0.833227474596648,
+    "density_enrichment_footprint_vs_mean": 2.371567530685523
+   },
+   {
+    "percentile": 95,
+    "threshold_umi": 37.99999999999999,
+    "area_fraction_footprint": 0.05532620857286161,
+    "umi_fraction_in_footprint": 0.13759545127661793,
+    "umi_fraction_outside_footprint": 0.862404548723382,
+    "density_enrichment_footprint_vs_mean": 2.4869850081162204
+   },
+   {
+    "percentile": 97,
+    "threshold_umi": 42.0,
+    "area_fraction_footprint": 0.03376673482773255,
+    "umi_fraction_in_footprint": 0.09232890135649234,
+    "umi_fraction_outside_footprint": 0.9076710986435077,
+    "density_enrichment_footprint_vs_mean": 2.734315349930216
+   },
+   {
+    "percentile": 98,
+    "threshold_umi": 45.99999999999999,
+    "area_fraction_footprint": 0.020826420772406342,
+    "umi_fraction_in_footprint": 0.06241662595176794,
+    "umi_fraction_outside_footprint": 0.9375833740482321,
+    "density_enrichment_footprint_vs_mean": 2.9969924565466344
+   },
+   {
+    "percentile": 99,
+    "threshold_umi": 52.00000000000001,
+    "area_fraction_footprint": 0.010152140643286135,
+    "umi_fraction_in_footprint": 0.034966458242982855,
+    "umi_fraction_outside_footprint": 0.9650335417570172,
+    "density_enrichment_footprint_vs_mean": 3.4442448614132477
+   },
+   {
+    "percentile": 99.5,
+    "threshold_umi": 56.999999999999986,
+    "area_fraction_footprint": 0.005447741039391952,
+    "umi_fraction_in_footprint": 0.02148840860557419,
+    "umi_fraction_outside_footprint": 0.9785115913944258,
+    "density_enrichment_footprint_vs_mean": 3.9444622000557885
+   }
+  ],
+  "section_3b_distance_decay": {
+   "n_footprints": 2837,
+   "n_background_bins_used": 331038,
+   "max_distance_um": 200.0,
+   "point_estimate_fit": {
+    "A": 19.770958343577373,
+    "L_um": 36.61595043116296,
+    "C": 13.90165697150559
+   },
+   "bootstrap_over_footprints": {
+    "n_boot": 1000,
+    "n_success": 1000,
+    "median_L_um": 36.729973121768026,
+    "ci95_L_um": [
+     32.74872276486925,
+     41.325164740496795
+    ]
+   },
+   "binned_curve": {
+    "distance_um_centers": [
+     5.0,
+     15.0,
+     25.0,
+     35.0,
+     45.0,
+     55.0,
+     65.0,
+     75.0,
+     85.0,
+     95.0,
+     105.0,
+     115.0,
+     125.0,
+     135.0,
+     145.0,
+     155.0,
+     165.0,
+     175.0,
+     185.0,
+     195.0
+    ],
+    "mean_umi_per_bin": [
+     32.468875386908174,
+     26.155526582645226,
+     22.59948077235113,
+     20.95709480956277,
+     19.48447005147403,
+     18.219977553310887,
+     17.59410954644396,
+     17.145795454545453,
+     16.71991940126655,
+     16.233244503664224,
+     15.81594083812654,
+     15.388071895424837,
+     14.959112519809826,
+     14.605903723887375,
+     14.324410218799658,
+     14.104118104118104,
+     13.79703534777651,
+     13.403595579746,
+     13.074,
+     12.844877830082941
+    ],
+    "n_bins_per_distance_band": [
+     17446,
+     34515,
+     30815,
+     22002,
+     34192,
+     25839,
+     22511,
+     17600,
+     20844,
+     15010,
+     14604,
+     12240,
+     12620,
+     11010,
+     8181,
+     7722,
+     7893,
+     6063,
+     5000,
+     4461
+    ]
+   }
+  },
+  "section_3c_directionality": {
+   "n": 302844,
+   "model": "log1p(UMI) ~ distance_to_footprint_um + x_um_centered + y_um_centered",
+   "coefficients": {
+    "intercept": {
+     "beta": 3.102426490603856,
+     "se": 0.0018067797298175258,
+     "t": 1717.1027765056801,
+     "p_report": "<1e-300"
+    },
+    "distance_um": {
+     "beta": -0.0035698368767760665,
+     "se": 1.994550380961507e-05,
+     "t": -178.97952896307217,
+     "p_report": "<1e-300"
+    },
+    "x_um_centered": {
+     "beta": -6.810415569217062e-05,
+     "se": 6.298377903976584e-07,
+     "t": -108.12967518060792,
+     "p_report": "<1e-300"
+    },
+    "y_um_centered": {
+     "beta": 5.717902602782782e-05,
+     "se": 6.443270294614622e-07,
+     "t": 88.74224332264761,
+     "p_report": "<1e-300"
+    }
+   },
+   "incremental_R2_xy_beyond_distance": 0.06591737208942994,
+   "fold_change_left_to_right": 0.6229760373653679,
+   "fold_change_top_to_bottom": 1.4688176114113436,
+   "x_range_um": 6528.0,
+   "y_range_um": 6344.0,
+   "judged_real_directional_gradient": true,
+   "note": "n is in the hundreds of thousands, so p-values on x/y underflow double precision regardless of true effect size (reported as <1e-300, not 0); 'real' is gated on incremental R^2 > 1% beyond the distance-only model, not on p-value."
+  }
+ },
+ "markers": {
+  "marker_classes_used": {
+   "myoepithelial": [
+    "KRT14",
+    "TP63",
+    "ACTA2"
+   ],
+   "luminal_epithelial": [
+    "KRT8",
+    "EPCAM"
+   ],
+   "fibroblast": [
+    "COL1A1",
+    "LUM",
+    "PDGFRA"
+   ],
+   "endothelial_HUVEC": [
+    "PECAM1",
+    "VWF",
+    "CDH5"
+   ],
+   "macrophage": [
+    "CD68",
+    "AIF1",
+    "CD163"
+   ],
+   "mesenchymal_MDA231": [
+    "VIM",
+    "CDH2"
+   ],
+   "basal_MCF10A": [
+    "KRT5",
+    "KRT15"
+   ]
+  },
+  "genes_specified_but_absent_from_panel": [
+   "KRT18",
+   "GAPDH",
+   "RPL13A"
+  ],
+  "housekeeping_substitutes_used": [
+   "ACTB",
+   "B2M",
+   "PPIA",
+   "PGK1",
+   "TBP",
+   "UBC",
+   "YWHAZ",
+   "SDHA",
+   "TUBB",
+   "HPRT1"
+  ],
+  "dominant_class_distribution_across_footprints": {
+   "none": 1120,
+   "fibroblast": 696,
+   "mesenchymal_MDA231": 467,
+   "basal_MCF10A": 436,
+   "luminal_epithelial": 69,
+   "myoepithelial": 30,
+   "endothelial_HUVEC": 12,
+   "macrophage": 7
+  },
+  "n_footprints_with_marker_signal": 1717,
+  "n_footprints_total": 2837,
+  "detection_matched_controls": {
+   "KRT14": "HPRT1",
+   "TP63": "TBP",
+   "ACTA2": "HPRT1",
+   "KRT8": "PPIA",
+   "EPCAM": "TBP",
+   "COL1A1": "ACTB",
+   "LUM": "TBP",
+   "PDGFRA": "HPRT1",
+   "PECAM1": "TBP",
+   "VWF": "TBP",
+   "CDH5": "TBP",
+   "CD68": "HPRT1",
+   "AIF1": null,
+   "CD163": null,
+   "VIM": "ACTB",
+   "CDH2": "TBP",
+   "KRT5": "ACTB",
+   "KRT15": "HPRT1"
+  },
+  "marker_gene_total_umi": {
+   "KRT14": 606.0,
+   "TP63": 364.0,
+   "ACTA2": 782.0,
+   "KRT8": 2825.0,
+   "EPCAM": 215.0,
+   "COL1A1": 37983.0,
+   "LUM": 212.0,
+   "PDGFRA": 596.0,
+   "PECAM1": 186.0,
+   "VWF": 103.0,
+   "CDH5": 136.0,
+   "CD68": 598.0,
+   "AIF1": 4.0,
+   "CD163": 2.0,
+   "VIM": 34862.0,
+   "CDH2": 277.0,
+   "KRT5": 19045.0,
+   "KRT15": 672.0
+  },
+  "housekeeping_gene_total_umi": {
+   "ACTB": 9935.0,
+   "B2M": 1225.0,
+   "PPIA": 3050.0,
+   "PGK1": 0.0,
+   "TBP": 236.0,
+   "UBC": 2264.0,
+   "YWHAZ": 6813.0,
+   "SDHA": 1153.0,
+   "TUBB": 2140.0,
+   "HPRT1": 618.0
+  },
+  "real_marker_contamination_summary": {
+   "myoepithelial": {
+    "total_umi": 1752,
+    "fraction_by_bucket": {
+     "background": 0.8841324200913242,
+     "native_class_footprint": 0.0182648401826484,
+     "other_class_footprint": 0.0976027397260274
+    }
+   },
+   "luminal_epithelial": {
+    "total_umi": 3040,
+    "fraction_by_bucket": {
+     "background": 0.9026315789473685,
+     "native_class_footprint": 0.025,
+     "other_class_footprint": 0.07236842105263158
+    }
+   },
+   "fibroblast": {
+    "total_umi": 38791,
+    "fraction_by_bucket": {
+     "background": 0.9571034518316104,
+     "native_class_footprint": 0.03740558376943105,
+     "other_class_footprint": 0.005490964398958522
+    }
+   },
+   "endothelial_HUVEC": {
+    "total_umi": 425,
+    "fraction_by_bucket": {
+     "background": 0.8988235294117647,
+     "native_class_footprint": 0.03529411764705882,
+     "other_class_footprint": 0.06588235294117648
+    }
+   },
+   "macrophage": {
+    "total_umi": 604,
+    "fraction_by_bucket": {
+     "background": 0.9635761589403974,
+     "native_class_footprint": 0.013245033112582781,
+     "other_class_footprint": 0.023178807947019868
+    }
+   },
+   "mesenchymal_MDA231": {
+    "total_umi": 35139,
+    "fraction_by_bucket": {
+     "background": 0.9597882694442073,
+     "native_class_footprint": 0.022197558268590455,
+     "other_class_footprint": 0.018014172287202253
+    }
+   },
+   "basal_MCF10A": {
+    "total_umi": 19717,
+    "fraction_by_bucket": {
+     "background": 0.8176193132829538,
+     "native_class_footprint": 0.16549170766343765,
+     "other_class_footprint": 0.01688897905360856
+    }
+   }
+  },
+  "detection_matched_control_contamination_summary": {
+   "myoepithelial": {
+    "total_umi": 854,
+    "fraction_by_bucket": {
+     "background": 0.9227166276346604,
+     "native_class_footprint": 0.00117096018735363,
+     "other_class_footprint": 0.0585480093676815,
+     "unclassified_footprint": 0.01756440281030445
+    }
+   },
+   "luminal_epithelial": {
+    "total_umi": 3286,
+    "fraction_by_bucket": {
+     "background": 0.9403530127814973,
+     "native_class_footprint": 0.0015216068167985392,
+     "other_class_footprint": 0.04899573950091297,
+     "unclassified_footprint": 0.009129640900791236
+    }
+   },
+   "fibroblast": {
+    "total_umi": 10789,
+    "fraction_by_bucket": {
+     "background": 0.913615719714524,
+     "native_class_footprint": 0.016034850310501437,
+     "other_class_footprint": 0.060153860413384004,
+     "unclassified_footprint": 0.010195569561590508
+    }
+   },
+   "endothelial_HUVEC": {
+    "total_umi": 236,
+    "fraction_by_bucket": {
+     "background": 0.9067796610169492,
+     "other_class_footprint": 0.08050847457627118,
+     "unclassified_footprint": 0.012711864406779662
+    }
+   },
+   "macrophage": {
+    "total_umi": 618,
+    "fraction_by_bucket": {
+     "background": 0.9288025889967637,
+     "other_class_footprint": 0.05177993527508091,
+     "unclassified_footprint": 0.019417475728155338
+    }
+   },
+   "mesenchymal_MDA231": {
+    "total_umi": 10171,
+    "fraction_by_bucket": {
+     "background": 0.912692950545669,
+     "native_class_footprint": 0.008062137449611642,
+     "other_class_footprint": 0.06960967456493954,
+     "unclassified_footprint": 0.009635237439779766
+    }
+   },
+   "basal_MCF10A": {
+    "total_umi": 10553,
+    "fraction_by_bucket": {
+     "background": 0.9137685966075997,
+     "native_class_footprint": 0.050412205060172466,
+     "other_class_footprint": 0.025679901449824693,
+     "unclassified_footprint": 0.010139296882403108
+    }
+   }
+  },
+  "correction_demo": {
+   "halo_definition_um": 37.0,
+   "halo_len_source": "bootstrap median decay length from spillover.py section 3b (36.73um, 95% CI 32.7-41.3um), rounded",
+   "n_halo_bins_total": 104778,
+   "halo_total_marker_class_umi": 38635.0,
+   "per_class_purity_before_after": [
+    {
+     "class": "myoepithelial",
+     "n_footprints": 30,
+     "total_marker_umi_before": 60.0,
+     "total_marker_umi_after": 483.0,
+     "purity_before": 0.5333333333333333,
+     "purity_after_reassignment": 0.10351966873706005,
+     "delta_purity": -0.4298136645962733,
+     "n_halo_bins_reassigned_to_this_class": 1114
+    },
+    {
+     "class": "luminal_epithelial",
+     "n_footprints": 69,
+     "total_marker_umi_before": 121.0,
+     "total_marker_umi_after": 832.0,
+     "purity_before": 0.628099173553719,
+     "purity_after_reassignment": 0.16826923076923078,
+     "delta_purity": -0.45982994278448824,
+     "n_halo_bins_reassigned_to_this_class": 2591
+    },
+    {
+     "class": "fibroblast",
+     "n_footprints": 696,
+     "total_marker_umi_before": 2162.0,
+     "total_marker_umi_after": 13671.0,
+     "purity_before": 0.6711378353376504,
+     "purity_after_reassignment": 0.6008338819398727,
+     "delta_purity": -0.07030395339777762,
+     "n_halo_bins_reassigned_to_this_class": 26362
+    },
+    {
+     "class": "endothelial_HUVEC",
+     "n_footprints": 12,
+     "total_marker_umi_before": 22.0,
+     "total_marker_umi_after": 122.0,
+     "purity_before": 0.6818181818181818,
+     "purity_after_reassignment": 0.28688524590163933,
+     "delta_purity": -0.39493293591654244,
+     "n_halo_bins_reassigned_to_this_class": 271
+    },
+    {
+     "class": "macrophage",
+     "n_footprints": 7,
+     "total_marker_umi_before": 12.0,
+     "total_marker_umi_after": 114.0,
+     "purity_before": 0.6666666666666666,
+     "purity_after_reassignment": 0.07017543859649122,
+     "delta_purity": -0.5964912280701754,
+     "n_halo_bins_reassigned_to_this_class": 264
+    },
+    {
+     "class": "mesenchymal_MDA231",
+     "n_footprints": 467,
+     "total_marker_umi_before": 1010.0,
+     "total_marker_umi_after": 7028.0,
+     "purity_before": 0.7722772277227723,
+     "purity_after_reassignment": 0.45219123505976094,
+     "delta_purity": -0.32008599266301135,
+     "n_halo_bins_reassigned_to_this_class": 17668
+    },
+    {
+     "class": "basal_MCF10A",
+     "n_footprints": 436,
+     "total_marker_umi_before": 3850.0,
+     "total_marker_umi_after": 12017.0,
+     "purity_before": 0.8475324675324676,
+     "purity_after_reassignment": 0.7543480069900974,
+     "delta_purity": -0.09318446054237017,
+     "n_halo_bins_reassigned_to_this_class": 16415
+    }
+   ],
+   "caveat": "Quick-pass demo only -- dominant-class labels are frozen from the BEFORE state so reassignment cannot retroactively relabel a footprint; a production pipeline would also test re-labeling after reassignment and would use imaging-based (not expression-derived) footprints."
+  }
+ },
+ "decay": {
+  "distance_um": [
+   5.0,
+   15.0,
+   25.0,
+   35.0,
+   45.0,
+   55.0,
+   65.0,
+   75.0,
+   85.0,
+   95.0,
+   105.0,
+   115.0,
+   125.0,
+   135.0,
+   145.0,
+   155.0,
+   165.0,
+   175.0,
+   185.0,
+   195.0
+  ],
+  "observed_mean_umi_per_bin": [
+   32.468875386908174,
+   26.155526582645226,
+   22.59948077235113,
+   20.95709480956277,
+   19.48447005147403,
+   18.219977553310887,
+   17.59410954644396,
+   17.145795454545453,
+   16.71991940126655,
+   16.233244503664224,
+   15.81594083812654,
+   15.388071895424837,
+   14.959112519809826,
+   14.605903723887375,
+   14.324410218799658,
+   14.104118104118104,
+   13.79703534777651,
+   13.403595579746,
+   13.074,
+   12.844877830082941
+  ],
+  "n_bins_per_band": [
+   17446,
+   34515,
+   30815,
+   22002,
+   34192,
+   25839,
+   22511,
+   17600,
+   20844,
+   15010,
+   14604,
+   12240,
+   12620,
+   11010,
+   8181,
+   7722,
+   7893,
+   6063,
+   5000,
+   4461
+  ],
+  "fit_exponential": {
+   "A": 19.770958343577373,
+   "L_um": 36.61595043116296,
+   "C": 13.90165697150559
+  },
+  "fit_curve_umi_per_bin": [
+   31.14906027362303,
+   27.027152673255053,
+   23.890327984694764,
+   21.503164059457102,
+   19.686501615190394,
+   18.303998134169284,
+   17.25189520714093,
+   16.45123135040759,
+   15.841915859489058,
+   15.378218935553921,
+   15.025339613640119,
+   14.756793911896875,
+   14.552427179571348,
+   14.396901468266737,
+   14.278544402018419,
+   14.188473152619197,
+   14.119927773576801,
+   14.06776385868271,
+   14.028066448658977,
+   13.997856209151612
+  ],
+  "bootstrap_L_um_median": 36.729973121768026,
+  "bootstrap_L_um_ci95": [
+   32.74872276486925,
+   41.325164740496795
+  ],
+  "controls": {
+   "ACTB": {
+    "total_umi_in_tissue": 9935.0,
+    "observed_mean_umi_per_bin": [
+     0.0431044365470595,
+     0.03514414022888599,
+     0.029985396722375466,
+     0.0264521407144805,
+     0.02412845109967244,
+     0.026200704361623903,
+     0.02394384967349296,
+     0.023068181818181818,
+     0.022500479754365765,
+     0.020519653564290474,
+     0.02074774034511093,
+     0.018300653594771243,
+     0.018700475435816166,
+     0.01880108991825613,
+     0.01992421464368659,
+     0.01774151774151774,
+     0.02141137716964399,
+     0.01880257298367145,
+     0.0176,
+     0.01726070387805425
+    ],
+    "fit_exponential": {
+     "A": 0.02665250802230071,
+     "L_um": 33.269609502335875,
+     "C": 0.018810765601769752
+    }
+   },
+   "HPRT1": {
+    "total_umi_in_tissue": 618.0,
+    "observed_mean_umi_per_bin": [
+     0.0029233062019947266,
+     0.0020570766333478196,
+     0.0018822002271620963,
+     0.001636214889555495,
+     0.0014330837622835752,
+     0.0015480475250590194,
+     0.001688063613344587,
+     0.0014772727272727272,
+     0.0017750911533294953,
+     0.0011325782811459028,
+     0.0015064365927143248,
+     0.0016339869281045752,
+     0.0011885895404120444,
+     0.0009082652134423251,
+     0.0018335166850018336,
+     0.000777000777000777,
+     0.0010135563157227924,
+     0.0008246742536698004,
+     0.001,
+     0.0024658148397220356
+    ],
+    "fit_exponential": {
+     "A": 0.001937017875227163,
+     "L_um": 18.711287207178223,
+     "C": 0.0013561611410408355
+    }
+   }
+  }
+ },
+ "segmentation_sensitivity": [
+  {
+   "method": "otsu_full_grid",
+   "threshold_log1p_umi": 1.399306724311225,
+   "threshold_umi_raw": 3.052389569597147,
+   "n_bins_above_threshold": 368980,
+   "n_footprints": 1132,
+   "footprint_size_um2": {
+    "n": 1132,
+    "median": 768.0,
+    "IQR_25_75": [
+     128.0,
+     1728.0
+    ],
+    "mean": 20861.060070671378,
+    "max": 20775744.0,
+    "n_single_bin_footprints": 236
+   },
+   "largest_component_frac_of_above_threshold_bins": 0.879779391836956,
+   "degenerate_percolation": true
+  },
+  {
+   "method": "otsu_in_tissue_only",
+   "threshold_log1p_umi": 2.3854847966829453,
+   "threshold_umi_raw": 9.864328378777538,
+   "n_bins_above_threshold": 314652,
+   "n_footprints": 2090,
+   "footprint_size_um2": {
+    "n": 2090,
+    "median": 128.0,
+    "IQR_25_75": [
+     64.0,
+     768.0
+    ],
+    "mean": 9635.276555023924,
+    "max": 17187904.0,
+    "n_single_bin_footprints": 863
+   },
+   "largest_component_frac_of_above_threshold_bins": 0.853517536834344,
+   "degenerate_percolation": true
+  },
+  {
+   "method": "percentile_98_in_tissue",
+   "threshold_log1p_umi": 3.8501476017100584,
+   "threshold_umi_raw": 45.99999999999999,
+   "n_bins_above_threshold": 8097,
+   "n_footprints": 2837,
+   "footprint_size_um2": {
+    "n": 2837,
+    "median": 64.0,
+    "IQR_25_75": [
+     64.0,
+     128.0
+    ],
+    "mean": 182.66055692633063,
+    "max": 23168.0,
+    "n_single_bin_footprints": 1718
+   },
+   "largest_component_frac_of_above_threshold_bins": 0.044707916512288504,
+   "degenerate_percolation": false
+  },
+  {
+   "method": "kneedle_in_tissue",
+   "threshold_log1p_umi": 0.0,
+   "threshold_umi_raw": 0.0,
+   "n_bins_above_threshold": 388785,
+   "n_footprints": 898,
+   "footprint_size_um2": {
+    "n": 898,
+    "median": 1280.0,
+    "IQR_25_75": [
+     768.0,
+     2368.0
+    ],
+    "mean": 27708.507795100224,
+    "max": 21527552.0,
+    "n_single_bin_footprints": 1
+   },
+   "largest_component_frac_of_above_threshold_bins": 0.8651774116799774,
+   "degenerate_percolation": true
+  }
+ ]
+}

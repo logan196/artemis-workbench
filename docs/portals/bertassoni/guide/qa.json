@@ -1,0 +1,228 @@
+{
+ "greeting": "Ask about this slide: spillover, the decay length, footprints, controls, the failed naive correction.",
+ "fallback": "I can only answer from this portal's computed results. Try the decay length, the control comparison, or what the full pilot would add.",
+ "suggested": [
+  "What is the spillover decay length?",
+  "Did the correction work?",
+  "Why detection-matched controls?"
+ ],
+ "items": [
+  {
+   "q": "What does this portal actually measure?",
+   "keywords": [
+    "measure",
+    "portal",
+    "what",
+    "about",
+    "purpose",
+    "overview"
+   ],
+   "a": "It quantifies Troubleshooting Problem 3 of Helms & Bertassoni (STAR Protocols 2025) \u2014 'UMIs are detected in spots where there are no cells' \u2014 on the paper's own public slide, GSM8973720. We segment 2,837 cell footprints from the deposited 8 \u00b5m bins, measure how off-footprint UMI density decays with distance (decay length 36.6 \u00b5m, 95% CI 32.7\u201341.3), compare markers against detection-matched controls, and stress-test a naive correction (it fails, informatively).",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "How much signal sits outside cell footprints?",
+   "keywords": [
+    "outside",
+    "footprint",
+    "share",
+    "fraction",
+    "spillover",
+    "percent",
+    "off"
+   ],
+   "a": "The raw share \u2014 93.8% of 7,286,440 UMIs outside footprint bins \u2014 is threshold-dependent by construction (it swings 78\u201398% across the p90\u2013p99.5 sweep), so don't lead with it. The threshold-robust summary: footprint bins carry only 2.2\u20133.9\u00d7 the slide-average UMI density \u2014 a lawn with bright spots, not clean single-cell capture. And the H&E shows part of the lawn is genuinely spread fibroblasts, so the decay curve and control comparison are the statements that survive.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What is the spillover decay length?",
+   "keywords": [
+    "decay",
+    "length",
+    "distance",
+    "36",
+    "37",
+    "micron",
+    "um",
+    "exponential",
+    "fit"
+   ],
+   "a": "Off-footprint UMI density falls as A\u00b7exp(\u2212d/L)+C with L = 36.6 \u00b5m (95% CI 32.7\u201341.3 \u00b5m, 1000 bootstrap draws resampling footprints, not bins). Density drops from about 32 UMIs/bin at a footprint edge to a far-field floor of 13.9 UMIs/bin that persists 200 \u00b5m out. The ACTB housekeeping control fits its own decay length of 33.3 \u00b5m \u2014 inside that CI \u2014 consistent with the spillover extent being a property of the capture chemistry; note this is a point-estimate comparison (no CI was computed for the control fits), and the sparser HPRT1 control (618 UMIs) fit shorter, at 18.7 \u00b5m.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Is the spillover gene-specific?",
+   "keywords": [
+    "gene specific",
+    "specific",
+    "chemistry",
+    "actb decay",
+    "property",
+    "physics"
+   ],
+   "a": "The extent looks capture-driven rather than gene-specific \u2014 with limits worth stating. ACTB, a housekeeping gene with no printed geography, fits a distance-decay length of 33.3 \u00b5m, inside the real-signal 95% CI (32.7\u201341.3 \u00b5m) \u2014 consistent with the capture chemistry setting the length-scale. But that is a single-gene point-estimate comparison (the control fits carry no CI of their own, so this is not a formal equivalence test), and the sparser HPRT1 control (618 UMIs) fit shorter at 18.7 \u00b5m. What does look gene-specific is the identity information that survives on top: real markers carry more native-footprint signal than detection-matched controls in the well-powered classes.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Is there a directional gradient?",
+   "keywords": [
+    "direction",
+    "gradient",
+    "flow",
+    "reagent",
+    "capillary",
+    "anisotropy"
+   ],
+   "a": "Yes. After accounting for distance to the nearest footprint, a slide-wide x\u2013y gradient explains a further 6.6% of log-UMI variance (n = 302,844 background bins). We gate on effect size, not p-values, which saturate at this n. A directional component is consistent with the Visium HD guide's own warning that 'inappropriate flow of reagents\u2026 may result in transcript mislocation.'",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Can you recover the printed cell types?",
+   "keywords": [
+    "cell type",
+    "population",
+    "recover",
+    "classify",
+    "class",
+    "seven",
+    "printed"
+   ],
+   "a": "All seven printed populations appear: of 2,837 footprints, 1,717 take a dominant marker class \u2014 fibroblast 696, MDA-MB-231 467, MCF10A 436, luminal epithelial 69, myoepithelial 30, HUVEC 12, macrophage 7. Endothelial (12 footprints) and macrophage (7) are too low-n to support any enrichment statement \u2014 zero native-class control UMIs either way \u2014 so they are shown for completeness, not as evidence.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Why do you keep mentioning detection-matched controls?",
+   "keywords": [
+    "control",
+    "housekeeping",
+    "actb",
+    "matched",
+    "honest",
+    "confound"
+   ],
+   "a": "Because raw background shares mislead. Marker UMIs sit 82\u201396% in background \u2014 but detection-matched housekeeping genes sit at 91\u201394% too, so most of that share is structural. The evidence is enrichment above control: MCF10A keratins land on their own footprints at 16.5% vs 5.0% for controls (532 control UMI events \u2014 well powered), with fibroblast and MDA-MB-231 similar. Myoepithelial (1.8% vs 0.12%) and luminal point the same way but rest on just 1 and 5 control-gene UMI events \u2014 too thin to quote as precise fold-changes.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Did the correction work?",
+   "keywords": [
+    "correction",
+    "reassign",
+    "fix",
+    "purity",
+    "fail",
+    "negative"
+   ],
+   "a": "The naive one did not \u2014 and that is the finding. Reassigning off-footprint bins within 37 \u00b5m to the nearest footprint lowers purity in every class (myoepithelial 0.53\u21920.10; MDA-MB-231 0.77\u21920.45; MCF10A 0.85\u21920.75), because the halo is mostly mixed lawn, dominated by the panel's two most abundant transcripts (COL1A1 and VIM). A radius rule imports the lawn. (Quick-pass rule with footprint labels frozen in the before state \u2014 not the production pipeline.) The pilot's modeled, class-aware correction with imaging-derived footprints is the designed answer.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "How were footprints defined?",
+   "keywords": [
+    "segment",
+    "threshold",
+    "otsu",
+    "percolate",
+    "98",
+    "define footprint"
+   ],
+   "a": "Connected components of bins above the 98th-percentile UMI threshold (46 UMIs): 2,837 discrete footprints from 8,097 bins. Permissive thresholds percolate \u2014 Otsu puts ~85% of kept bins into one giant component \u2014 so they were rejected; the full sensitivity table is in Methods. Expression-derived footprints are the quick-pass compromise; Cellpose on the full-resolution H&E/IF is the pilot upgrade.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What does the H&E comparison show?",
+   "keywords": [
+    "h&e",
+    "he",
+    "histology",
+    "image",
+    "slider",
+    "ground truth",
+    "colony",
+    "thickness"
+   ],
+   "a": "Dragging the divider shows the transcript layer going pale exactly over the densest H&E colonies: tightly packed islands capture fewer UMIs per bin than the spread fibroblast lawn \u2014 the thickness-and-topography interference the paper's Limitations section predicts. We deliberately left per-colony capture efficiency unquantified in this quick-pass; it is a pilot deliverable.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What are the dataset basics?",
+   "keywords": [
+    "bins",
+    "umis",
+    "genes",
+    "qc",
+    "basics",
+    "how many"
+   ],
+   "a": "388,785 in-capture 8 \u00b5m bins, 7,286,440 UMIs, median 17 UMIs and 17 genes per bin; 17,654 of 18,085 panel genes detected; only 1.6% of bins are empty. Note the deposited matrix covers only Space Ranger's in_tissue mask \u2014 bare glass outside the capture mask is not in the public files.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What are the limitations?",
+   "keywords": [
+    "limitation",
+    "caveat",
+    "honest",
+    "weakness",
+    "trust"
+   ],
+   "a": "One slide, one batch. Footprints are expression-derived, not imaged. 'Background' mixes real spread cells with mislocated signal. Marker shares are only meaningful against detection-matched controls (shown). The correction demo freezes labels. 8 \u00b5m bins, not 2 \u00b5m. Everything is a quick-pass for discussion, not a peer-reviewed claim.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What's in the expression space / UMAP?",
+   "keywords": [
+    "umap",
+    "cluster",
+    "embedding",
+    "expression space",
+    "seurat",
+    "kmeans",
+    "leiden"
+   ],
+   "a": "A scanpy embedding of 97,542 real 8 \u00b5m bins (every footprint and ring bin plus a disclosed random sample of 72,000 lawn bins): 2,000 HVGs \u2192 50 PCs \u2192 15-NN \u2192 UMAP. Clusters are k-means (k=9) on the PCs \u2014 Leiden fragments into hundreds of micro-clusters at median 17 UMIs/bin, which we state rather than hide. The paper's own pipeline stops at manual Loupe annotation, so this is a view the published workflow doesn't produce. The result is itself a finding: every cluster is dominated by Background lawn (78-95%) \u2014 at this depth, unsupervised structure is lawn structure, and printed identities survive only as marker gradients. Cluster labels are descriptive, not validated cell-type calls.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What is the reporter image?",
+   "keywords": [
+    "reporter",
+    "fluorescence",
+    "if",
+    "tdtomato",
+    "mvenus",
+    "irfp",
+    "fig 4d",
+    "ground truth"
+   ],
+   "a": "The deposited fluorescence image is reporter-based print ground truth, not antibody staining: the paper's Fig. 4D describes genetically encoded reporters marking three printed populations (H2B-iRFP fibroblasts, EF1-tdTomato MCF10A, H2B-mVenus MDA-MB-231). The deposition carries no registration to the capture frame and no channel key, so the portal shows it side-by-side with the transcript-derived class map rather than overlaid. Registering it is the pilot's first deliverable \u2014 it turns the print into cell-by-cell validation.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "Does the portal cover the whole paper?",
+   "keywords": [
+    "paper",
+    "sections",
+    "coverage",
+    "protocol",
+    "troubleshooting",
+    "map"
+   ],
+   "a": "The 'Your paper, mapped' table walks every relevant element: Problems 1\u20133 of the troubleshooting table are measured directly (QC inventory; 1.6% empty bins; the full spillover analysis), the Limitations thickness/topography warning is read off the aligned H&E, the Space Ranger\u2192Loupe\u2192Seurat pipeline is independently reproduced with code shown, and the Fig. 4D reporter image is presented as ground truth. Problems 4\u20135 (detachment, prep damage) are honestly marked not assessable from the public deposition.",
+   "src": "the audited stats file (STATS.json)"
+  },
+  {
+   "q": "What would the full pilot add?",
+   "keywords": [
+    "pilot",
+    "next",
+    "offer",
+    "propose",
+    "full",
+    "cellpose"
+   ],
+   "a": "Three things: (1) imaging-derived footprints \u2014 Cellpose on the 861 MB full-resolution H&E and the IF stack, extended to the 2 \u00b5m bins; (2) a modeled correction \u2014 per-class capture point-spread fitted and validated against the print layout you control, with error bars; (3) this portal as a living deliverable for each run in the single-cell bioprinting programme. Complimentary scoping: https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping",
+   "src": "the audited stats file (STATS.json)"
+  }
+ ]
+}
