@@ -1,0 +1,138 @@
+{
+ "greeting": "Ask about this dataset: the four sections, the deconvolution, the immune-to-fibroblast ratio, your candidate genes, or what four more samples would add.",
+ "fallback": "I can only answer from this portal's computed results. Try the immune to fibroblast ratio, how the deconvolution was done, or the candidate markers.",
+ "suggested": [
+  "How was each spot deconvolved?",
+  "Which sample is most immune-rich?",
+  "Do the candidate markers show up in public data?"
+ ],
+ "items": [
+  {
+   "q": "What data is this?",
+   "keywords": [
+    "data",
+    "dataset",
+    "geo",
+    "samples",
+    "visium",
+    "what",
+    "cohort"
+   ],
+   "a": "GEO GSE322883: 10x Genomics Visium v2 (CytAssist, FFPE) on four human dental pulps from Zaky et al., one healthy pulp (C10), one clinically reversible pulpitis (T01) and two clinically irreversible pulpitis (T04, T06). The sections hold 759, 1,496, 1,091 and 1,170 tissue spots on the 18,085-gene human probe panel (4,516 spots total).",
+   "src": "GEO GSE322883 sample records, read for this portal"
+  },
+  {
+   "q": "How was each spot deconvolved?",
+   "keywords": [
+    "deconvolve",
+    "deconvolution",
+    "method",
+    "nnls",
+    "reference",
+    "cell2location",
+    "how",
+    "spot",
+    "cell types"
+   ],
+   "a": "Each spot is a mixture of cells, so we solved a non-negative least-squares fit of its expression against cell-class signatures built from two public pulp single-cell studies: GSE164157 (five healthy pulps) and GSE185222 (sound, enamel-caries and deep-caries pulp). Reference: 12,640 cells after QC, clustered, then labelled by canonical marker scores into 8 classes (fibroblast, odontoblast lineage, endothelial, pericyte/smooth muscle, Schwann/glia, myeloid, T/NK, B/plasma). The 282 signature genes are the top class-specific genes, each scaled to its maximum across classes. Outputs are shares of spot RNA, not cell counts. This is a deliberately simple, transparent method; cell2location or RCTD on the same reference is the natural upgrade.",
+   "src": "dec.py in Methods; signature.csv"
+  },
+  {
+   "q": "Which sample is most immune-rich?",
+   "keywords": [
+    "immune",
+    "rich",
+    "most",
+    "ratio",
+    "fibroblast",
+    "irreversible",
+    "sample",
+    "share"
+   ],
+   "a": "Irreversible pulpitis 1 (T04): mean immune share of spot RNA 37.7% (B/plasma 22.1%, myeloid 10.1%, T/NK 5.4%) against 29.1% fibroblast, a mean immune-to-fibroblast ratio of 1.30. Irreversible pulpitis 2 (T06) is intermediate: 22.0% immune, 30.3% fibroblast, ratio 0.73. Reversible pulpitis (T01) is 1.8% immune and 61.0% fibroblast (ratio 0.03); healthy pulp (C10) is 0.3% immune and 81.9% fibroblast.",
+   "src": "sample_summary.csv"
+  },
+  {
+   "q": "Does one irreversible sample look reversible?",
+   "keywords": [
+    "reversible",
+    "similar",
+    "resemble",
+    "like",
+    "rp",
+    "ip",
+    "paper",
+    "discordance",
+    "clinical"
+   ],
+   "a": "Zaky et al. report that one clinically irreversible sample looked closer to the reversible one, with a comparable immune-to-fibroblast ratio. In our reprocessing neither irreversible sample matches the reversible one on share of RNA: T06 is the milder of the two (ratio 0.73 against 0.03 for the reversible sample, 1.30 for T04). The deconvolution method and reference differ from the paper's, so this is a discussion point rather than a disagreement. On the seven candidate genes, T06 sits on the irreversible side for five of seven.",
+   "src": "sample_summary.csv; PubMed 42399991 abstract"
+  },
+  {
+   "q": "What are the candidate markers?",
+   "keywords": [
+    "candidate",
+    "markers",
+    "ptn",
+    "cxcl14",
+    "eng",
+    "sele",
+    "col4a1",
+    "cxcl1",
+    "cxcl13",
+    "genes",
+    "signature"
+   ],
+   "a": "From the paper's abstract: increased PTN and CXCL14, with lower ENG (CD105), SELE, COL4A1, CXCL1 and CXCL13, marked a reversible-like profile. In the spot data, PTN and CXCL14 fall and the other five rise from healthy and reversible pulp to irreversible pulp 1 (mean log expression: PTN 3.39 in reversible vs 0.64; CXCL13 0.01 vs 1.14). Irreversible pulp 2 follows the same direction for five of seven genes (ENG and COL4A1 are the exceptions).",
+   "src": "spots_export.csv; PubMed 42399991"
+  },
+  {
+   "q": "Do the candidate markers show up in public data?",
+   "keywords": [
+    "public",
+    "independent",
+    "validate",
+    "validation",
+    "replicate",
+    "caries",
+    "external",
+    "test"
+   ],
+   "a": "Partly, and this is descriptive. In public single-cell pulp data (GSE185222, one sound donor against two deep-caries donors), endothelial SELE rises from 0.77 to 1.87 and COL4A1 from 0.51 to 0.93, in the irreversible direction. ENG is flat (1.60 to 1.56) and fibroblast PTN and CXCL14 do not change (3.21 to 3.28 and 2.75 to 3.05), so two of six tested genes move as predicted. Caries is not pulpitis, and this is one sound donor, so it is a sanity check and not a validation.",
+   "src": "indep_test.csv (GSE185222)"
+  },
+  {
+   "q": "What are the limitations?",
+   "keywords": [
+    "limit",
+    "caveat",
+    "limitation",
+    "statistics",
+    "pvalue",
+    "replicates",
+    "n",
+    "weak",
+    "honest"
+   ],
+   "a": "One section per condition, so there are no replicate statistics and we report no p-values. Visium spots are 55 micrometres and hold several cells. Reference labels come from marker scoring of clusters, and the two public references differ by study. Fractions are shares of RNA, which over-weights cell types with more transcripts. All of this is why a four-sample map with matched references is worth running properly.",
+   "src": "Methods"
+  },
+  {
+   "q": "What would four more samples add?",
+   "keywords": [
+    "four",
+    "samples",
+    "add",
+    "next",
+    "pilot",
+    "more",
+    "power",
+    "design",
+    "immune-to-fibroblast",
+    "map"
+   ],
+   "a": "The ask is a spatial immune-to-fibroblast map. With four additional pulps on the same Visium v2 workflow, the same pipeline gives per-spot cell-class maps, the immune-to-fibroblast ratio for each tooth, and a test of whether your seven candidate genes separate reversible-like from irreversible-like sections in a cohort of eight. Public pulp references stay the same, so results are comparable to this page.",
+   "src": "this portal's pipeline"
+  }
+ ]
+}

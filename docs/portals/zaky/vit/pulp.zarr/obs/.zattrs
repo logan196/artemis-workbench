@@ -1,0 +1,10 @@
+{
+    "_index": "_index",
+    "column-order": [
+        "sample",
+        "dominant_cell_type",
+        "niche"
+    ],
+    "encoding-type": "dataframe",
+    "encoding-version": "0.2.0"
+}
