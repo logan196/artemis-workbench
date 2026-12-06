@@ -49,7 +49,7 @@
     "sample",
     "share"
    ],
-   "a": "Irreversible pulpitis 1 (T04): mean immune share of spot RNA 37.7% (B/plasma 22.1%, myeloid 10.1%, T/NK 5.4%) against 29.1% fibroblast, a mean immune-to-fibroblast ratio of 1.30. Irreversible pulpitis 2 (T06) is intermediate: 22.0% immune, 30.3% fibroblast, ratio 0.73. Reversible pulpitis (T01) is 1.8% immune and 61.0% fibroblast (ratio 0.03); healthy pulp (C10) is 0.3% immune and 81.9% fibroblast.",
+   "a": "Irreversible pulpitis 1 (T04): mean immune share of spot RNA 37.7% (B/plasma 22.1%, myeloid 10.1%, T/NK 5.4%) against 29.1% fibroblast, a ratio of mean immune to mean fibroblast share of 1.30. Irreversible pulpitis 2 (T06) is intermediate: 22.0% immune, 30.3% fibroblast, ratio 0.73. Reversible pulpitis (T01) is 1.8% immune and 61.0% fibroblast (ratio 0.03); healthy pulp (C10) is 0.3% immune and 81.9% fibroblast.",
    "src": "sample_summary.csv"
   },
   {
@@ -65,7 +65,7 @@
     "discordance",
     "clinical"
    ],
-   "a": "Zaky et al. report that one clinically irreversible sample looked closer to the reversible one, with a comparable immune-to-fibroblast ratio. In our reprocessing neither irreversible sample matches the reversible one on share of RNA: T06 is the milder of the two (ratio 0.73 against 0.03 for the reversible sample, 1.30 for T04). The deconvolution method and reference differ from the paper's, so this is a discussion point rather than a disagreement. On the seven candidate genes, T06 sits on the irreversible side for five of seven.",
+   "a": "Zaky et al. report that one clinically irreversible sample looked closer to the reversible one, with a comparable immune-to-fibroblast ratio. In our reprocessing neither irreversible sample matches the reversible one on share of RNA: T06 is the milder of the two (ratio of mean shares 0.73 against 0.03 for the reversible sample, 1.30 for T04). The deconvolution method and reference differ from the paper's, so this is a discussion point rather than a disagreement. On the seven candidate genes, T06 sits on the irreversible side for five of seven.",
    "src": "sample_summary.csv; PubMed 42399991 abstract"
   },
   {
@@ -98,7 +98,7 @@
     "external",
     "test"
    ],
-   "a": "Partly, and this is descriptive. In public single-cell pulp data (GSE185222, one sound donor against two deep-caries donors), endothelial SELE rises from 0.77 to 1.87 and COL4A1 from 0.51 to 0.93, in the irreversible direction. ENG is flat (1.60 to 1.56) and fibroblast PTN and CXCL14 do not change (3.21 to 3.28 and 2.75 to 3.05), so two of six tested genes move as predicted. Caries is not pulpitis, and this is one sound donor, so it is a sanity check and not a validation.",
+   "a": "Partly, and this is descriptive. In public single-cell pulp data (GSE185222, one sound donor against two deep-caries donors), endothelial SELE rises from 0.77 to 1.87 and COL4A1 from 0.51 to 0.93, in the irreversible direction. ENG is flat (1.60 to 1.56) and fibroblast PTN and CXCL14 barely move (3.21 to 3.28 and 2.75 to 3.05), so two of six tested genes move as predicted. Caries is not pulpitis, and this is one sound donor, so it is a sanity check and not a validation.",
    "src": "indep_test.csv (GSE185222)"
   },
   {
