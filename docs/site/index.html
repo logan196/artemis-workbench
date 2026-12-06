@@ -8,19 +8,19 @@
 <meta name="description" content="Parallel agentic bioinformatics workspaces with live 3D spatial atlases, Nextflow checks, and scientist review.">
 <meta property="og:title" content="Artemis — Agentic Bioinformatics Workbench">
 <meta property="og:description" content="Parallel bioinformatics workspaces with live 3D whole-brain MERFISH atlas, GBM spatial audit, and longitudinal DTI Nextflow viewer.">
-<link rel="icon" href="./assets/emblem.png">
+<link rel="icon" href="./assets/artemis_mark.svg">
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./wow.css">
 </head>
 <body>
 <script>if(/nointro/.test(location.search)||sessionStorage.getItem("art-boot"))document.documentElement.className+=" noboot";try{sessionStorage.setItem("art-boot","1")}catch(e){}</script>
-<div class="boot"><div><img src="./assets/emblem.png" alt=""><b>Artemis</b><i>Agentic bioinformatics workbench</i></div></div>
+<div class="boot"><div><span class="amark amark-lg" aria-hidden="true">A</span><b>Artemis</b><i>Agentic bioinformatics workbench</i></div></div>
 <div id="app" class="app">
   <!-- LEFT SIDEBAR (Conductor / Orca workspace rail) -->
   <aside id="sidebar" class="sidebar" aria-label="Studies and workspaces">
     <div class="sb-head">
       <div class="sb-brand">
-        <img src="./assets/emblem.png" alt="Artemis" width="18" height="18">
+        <span class="amark" aria-hidden="true">A</span>
         <span>Artemis</span>
         <span class="sb-ver">v0.9</span>
       </div>
@@ -29,7 +29,7 @@
 
     <div class="sb-actions">
       <button class="sb-act" id="btnHome"><span class="ico">⌂</span> Overview</button>
-      <button class="sb-act" id="btnNewRun"><span class="ico">+</span> New analysis</button>
+      <button class="sb-act" id="btnNewRun" title="Workspace scaffolding is not part of this public demo"><span class="ico">+</span> New analysis <span style="opacity:.55;font-size:10px">demo</span></button>
       <button class="sb-act" id="btnQuickSearch"><span class="ico">⌕</span> Search <kbd>⌘K</kbd></button>
     </div>
 
@@ -52,7 +52,7 @@
 
     <div class="sb-foot">
       <span class="env-pill"><i class="dot-live"></i> PUBLIC DATA</span>
-      <span class="env-pill" title="Agent transcripts, timings and terminal output are recorded from prior runs. The whole-brain atlas checks recompute live in your browser; the rest replays.">RECORDED WALKTHROUGH &mdash; NOT LIVE</span>
+      <span class="env-pill" title="Agent transcripts, timings and terminal output are recorded from prior runs. The whole-brain atlas checks recompute live in your browser; the rest replays.">ILLUSTRATIVE DEMO &mdash; SCRIPTED RESPONSES &middot; REAL PUBLIC DATA</span>
       <button id="btnFullscreenFromSb" class="link-quiet" title="Open 3D Whole-Brain Atlas full screen">3D Atlas ⤢</button>
     </div>
   </aside>
@@ -60,7 +60,7 @@
   <!-- MOBILE TOP BAR -->
   <div class="mob-bar" id="mobBar">
     <button class="mob-menu" id="mobMenuBtn" aria-label="Open workspaces">☰</button>
-    <div class="mob-brand"><img src="./assets/emblem.png" alt="" width="16" height="16"><span id="mobTitle">whole-brain-3d</span></div>
+    <div class="mob-brand"><span class="amark amark-sm" aria-hidden="true">A</span><span id="mobTitle">whole-brain-3d</span></div>
     <div class="mob-seg" role="tablist">
       <button class="mob-tab" data-pane="agent" role="tab">Agent</button>
       <button class="mob-tab on" data-pane="viewer" role="tab">Viewer</button>
@@ -134,7 +134,7 @@
 <!-- FULLSCREEN 3D ATLAS OVERLAY EXIT BAR (only shown in fullscreen atlas mode) -->
 <div id="fsTopBar" class="fs-topbar hidden">
   <div class="fs-left">
-    <img src="./assets/emblem.png" alt="Artemis" width="18" height="18">
+    <span class="amark" aria-hidden="true">A</span>
     <span class="fs-title">Artemis</span>
     <span class="fs-sep">/</span>
     <span class="fs-sub">Whole-Brain Spatial Instrument · Allen MERFISH C57BL6J-638850</span>
@@ -148,7 +148,7 @@
 <!-- COMMAND PALETTE (⌘K) -->
 <div id="cmdModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Search workspaces and brain cell types">
   <div class="modal-card">
-    <input id="cmdInput" type="text" placeholder="Search 338 brain subclasses, 8 genes, or jump to a workspace…" autocomplete="off">
+    <input id="cmdInput" type="text" placeholder="Search brain subclasses, classes, genes…" autocomplete="off">
     <div id="cmdResults" class="cmd-results"></div>
   </div>
 </div>

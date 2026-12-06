@@ -267,6 +267,8 @@ class ArtemisAtlas3D {
       this.manifest = await mRes.json();
       this.populateControls();
       if (this.hooks.onManifest) this.hooks.onManifest(this.manifest);
+      const fsEl = document.getElementById('fsCellCount');
+      if (fsEl && this.manifest.total_measured_cells) fsEl.textContent = this.manifest.total_measured_cells.toLocaleString('en-US');
 
       // Prepare palettes as RGB tuples
       this.ntRgb = this.manifest.neurotransmitters.map(n => hexToRgb(n.color));

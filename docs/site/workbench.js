@@ -28,7 +28,7 @@ const WORKSPACES = [
       { name: 'S3 Allen release 20241115 join', status: 'pass', detail: '3,938,808 metadata rows matched to expression CSV · 0 unmatched cell_labels' },
       { name: 'CCFv3 coordinate bounds check', status: 'pass', detail: 'x: 0.46–10.63 mm · y: 1.39–9.27 mm · z: 0.00–15.00 mm across 59 sections' },
       { name: '4-bit gene boundary integrity', status: 'pass', detail: 'Zero/positive boundary preserved identically on all 8 genes (Slc6a3 > 0 = 234,019)' },
-      { name: 'Commercial license gate', status: 'warn', detail: 'Allen Brain Cell Atlas MERFISH-C57BL6J-638850 is CC BY-NC 4.0 (non-commercial research demo)', fixLabel: 'Badge license', fixAction: 'badge_nc' },
+      { name: 'Commercial license gate', status: 'warn', detail: 'Allen Brain Cell Atlas MERFISH-C57BL6J-638850 is CC BY-NC 4.0 (non-commercial research demo)', fixLabel: 'Badge license (display only)', fixAction: 'badge_nc' },
     ],
     artifacts: [
       { name: 'data/merfish_manifest.json', meta: '39.9 KB · 34 classes · 338 subclasses', add: '+3938808', del: '-0' },
@@ -74,7 +74,7 @@ Display: All full-atlas counts & 338 centroids computed over all 3,938,808 measu
         </ul>`,
         flag: {
           text: 'License check: Allen MERFISH-C57BL6J-638850 is CC BY-NC 4.0 (research / non-commercial).',
-          fixLabel: 'Acknowledge & badge',
+          fixLabel: 'Badge license (display only)',
           fixedText: 'License badged in provenance & viewer header (CC BY-NC 4.0 · research demonstration).',
           fixed: false,
         },
@@ -408,6 +408,8 @@ function renderThread() {
 }
 
 function renderRightMeta() {
+  const _rb = $('#btnRunChecks');
+  if (_rb) { _rb.textContent = activeWsId === 'whole-brain-3d' ? '▶ Run live' : '▶ Replay log'; _rb.title = activeWsId === 'whole-brain-3d' ? 'Recomputes checks in your browser from the shipped shards' : 'Replays the recorded check log from the original run'; }
   const ws = getWs();
   const warnCount = ws.checks.filter(c => c.status !== 'pass').length;
   const passCount = ws.checks.filter(c => c.status === 'pass').length;
@@ -580,7 +582,9 @@ function runAgentCommand(raw, silent = false) {
     } else {
       toolCmd = `atlas3d.search --query "${txt}"`;
       toolRes = activeViewer.applyCommand({ focusQuery: txt });
-      reply = `Queried 338 subclasses and 34 classes for <code>${esc(txt)}</code>. ${esc(toolRes)}`;
+      reply = /no |not /i.test(String(toolRes))
+        ? `No subclass or class matched <code>${esc(txt)}</code> — no action taken. Try: ` + cur.quickPrompts.map(p => '<code>' + esc(p.label) + '</code>').join(' · ') + '.'
+        : `Queried 338 subclasses and 34 classes for <code>${esc(txt)}</code>. ${esc(toolRes)}`;
     }
   } else if (cur.id === 'gbm-margin-audit' && activeViewer) {
     if (/at4/.test(low)) {
@@ -604,9 +608,9 @@ function runAgentCommand(raw, silent = false) {
       toolRes = activeViewer.applyCommand({ tab: 'single', singleMode: 'markers' });
       reply = 'Opened de Jong Table S5 snRNA markers contrasting malignant AC-gliosis vs non-malignant inflammatory astrocytes.';
     } else {
-      toolCmd = 'gbm.inspect --section AT9-FO-2 --model D2';
-      toolRes = activeViewer.applyCommand({ section: 'AT9-FO-2', tab: 'spatial' });
-      reply = 'Opened <code>AT9-FO-2</code>: <code>151 / 321</code> (47.0%) sampled reference astrocytes are called tumor-like — flagged for pathology/CNV review.';
+      toolCmd = 'agent.parse --input "' + txt.slice(0, 48) + '"';
+      toolRes = 'unrecognized';
+      reply = 'I did not recognize that in this recorded demo — no action taken. Try: ' + cur.quickPrompts.map(p => '<code>' + esc(p.label) + '</code>').join(' · ') + '.';
     }
   } else if (cur.id === 'dti-longitudinal-nf' && activeViewer) {
     if (/banksy/.test(low)) {
@@ -627,9 +631,9 @@ function runAgentCommand(raw, silent = false) {
       toolRes = activeViewer.applyCommand({ depth: pct });
       reply = `Moved linked Day 30 and Day 89 coronal slices to <code>${pct}%</code> relative depth.`;
     } else {
-      toolCmd = 'dti.mode --contrast DEC';
-      toolRes = activeViewer.applyCommand({ mode: 'dir' });
-      reply = 'Switched linked Day 30 vs Day 89 coronal scans to Direction-Encoded Color (L/R red · A/P green · S/I blue).';
+      toolCmd = 'agent.parse --input "' + txt.slice(0, 48) + '"';
+      toolRes = 'unrecognized';
+      reply = 'I did not recognize that in this recorded demo — no action taken. Try: ' + cur.quickPrompts.map(p => '<code>' + esc(p.label) + '</code>').join(' · ') + '.';
     }
   }
 
