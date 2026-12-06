@@ -27,7 +27,7 @@
 ul.clean{padding-left:1.1em}ul.clean li{margin-bottom:.55em;font-size:16px}
 .next{background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0}.grid3 div{font:400 15px/1.5 var(--sans);color:var(--ink2)}.grid3 b{display:block;font:600 16px/1.3 var(--sans);color:var(--ink);margin-bottom:5px}@media (max-width:860px){.grid3{grid-template-columns:1fr}}
 footer{padding:34px 0 90px;font:400 13px/1.6 var(--sans);color:var(--dim)}
-</style></head><body data-portal="zaky">
+</style><link rel="stylesheet" href="../_shell/shell.css"></head><body data-portal="zaky">
 <header class="top"><div class="in"><a class="brand" href="#top"><img src="assets/artemis_mark.svg" alt=""><span>Artemis Biolabs<small>Custom spatial portal</small></span></a>
 <nav><a href="#question">Question</a><a href="#top">Spot map</a><a href="#findings">Findings</a><a href="#markers">Candidate genes</a><a href="#explore">Explorer</a><a href="#methods">Methods</a></nav>
 <a class="btn" href="#explore">Open the explorer</a></div></header>
@@ -45,6 +45,11 @@ footer{padding:34px 0 90px;font:400 13px/1.6 var(--sans);color:var(--dim)}
   <div class="lensleg" id="lensleg"></div></div><p class="mono" style="margin:8px 4px 0;color:var(--dim)"><span id="lensmeta"></span> from GSE322883, each dot one real spot. Switch the colour to see where immune and fibroblast signal sit, or a candidate gene.</p></div>
 </div></div>
 
+<section class="mx" id="thesis" aria-label="Artemis thesis"><div class="mx-in">
+ <p class="mx-eyebrow">Our thesis</p>
+ <div class="mx-roll" data-lead="Computational biology, built for" data-words="your lab|PIs without a bioinformatician|your public data|the next paper"></div>
+ <p class="mx-sub">Artemis is a boutique concierge computational biology firm. <b>The in-house comp bio team a lab does not have, without the hire.</b></p>
+</div></section>
 <section id="question" class="band"><div class="wrap">
  <span class="chapter">The question</span><h2>Your paper asks whether clinical labels match tissue biology. A map can show where they disagree.</h2>
  <div class="qgrid">
@@ -111,6 +116,11 @@ footer{padding:34px 0 90px;font:400 13px/1.6 var(--sans);color:var(--dim)}
   <li><b>Figures.</b> R 4.3 with ggplot2 in the Artemis figure-book theme (theme_artemis), Okabe-Ito palette; the maps and tables are computed from the files above.</li></ul>
  </div></div></div></section>
 
+<section class="mx" id="team" aria-label="Who built this"><div class="mx-in">
+ <p class="mx-eyebrow">The people behind it</p>
+ <p class="mx-scr" data-phrases="Built by Caltech researchers|Founded by two Caltech graduates|Backed by Bill Gross of Idealab"></p>
+ <p class="mx-sub"><b>Bella Germano</b>, Co-Founder and COO, and <b>Logan Beharry</b>, Co-Founder and CEO. Both Caltech B.S. Artemis is backed by Bill Gross, founder of Idealab and a fellow Caltech alum.</p>
+</div></section>
 <section id="next"><div class="wrap"><div class="next">
  <span class="chapter">Join the hunt today</span><h2>Four more pulps, same pipeline, a map for each tooth</h2>
  <p>The ask is a spatial immune-to-fibroblast map. With four additional pulps on the same Visium v2 workflow, this page extends to a cohort of eight:</p>
@@ -127,4 +137,4 @@ footer{padding:34px 0 90px;font:400 13px/1.6 var(--sans);color:var(--dim)}
 <script id="vit-config" type="application/json">{"zarr": "vit/pulp.zarr", "name": "GSE322883, four dental pulps, Visium v2", "description": "4,516 spots tiled by sample; deconvolved cell-class shares and candidate genes loaded as features.", "cells": 4516, "radius": 14, "defaultLayer": "niche", "layers": {"niche": {"group": "Niche", "path": "obs/niche", "colors": {"Immune-rich (immune share 0.4 or more)": "#D55E00", "Fibroblast-rich (fibroblast share 0.5 or more)": "#1F6F78", "Mixed": "#C7DBDD"}}, "sample": {"group": "Sample", "path": "obs/sample", "colors": {"Healthy pulp": "#009E73", "Reversible pulpitis": "#56B4E9", "Irreversible pulpitis 1": "#D55E00", "Irreversible pulpitis 2": "#E69F00"}}, "dom": {"group": "Dominant cell class", "path": "obs/dominant_cell_type", "colors": {"Fibroblast": "#1F6F78", "Odontoblast lineage": "#0072B2", "Endothelial": "#009E73", "Pericyte/SMC": "#E69F00", "Schwann/glia": "#56B4E9", "Immune: myeloid": "#D55E00", "Immune: T/NK": "#CC79A7", "Immune: B/plasma": "#0B1F2A"}}}}</script>
 <script src="js/lens.js"></script><script src="js/explorer.js"></script><script src="js/guide.js"></script>
 <script>document.getElementById("hero-ask").addEventListener("click",function(e){e.preventDefault();var b=document.getElementById("gbtn");if(b)b.click();});</script>
-</body></html>
+<script src="../_shell/motion.js"></script><script src="../_shell/shell.js"></script></body></html>

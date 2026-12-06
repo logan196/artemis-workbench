@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artemis Biolabs: the hunt for answers in big data</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Motion Studies design tokens.
+   Single source of truth for color, type, radius and motion.
+   Edit here (or in Claude Design) and every component follows. */
+:root{
+  /* ---------- color ---------- */
+  --stage:#000;                         /* page background */
+  --card:#171717;                       /* component stage card (= white 9% on black) */
+  --surface:#262626;                    /* component body */
+  --fill-1:rgba(255,255,255,.05);       /* tiles, fields */
+  --fill-2:rgba(255,255,255,.09);       /* chips, badges */
+  --fill-3:rgba(255,255,255,.14);       /* tracks, avatars, bars */
+  --line:rgba(255,255,255,.12);
+  --text:#fff;
+  --text-2:rgba(255,255,255,.78);
+  --muted:#9a9a9a;
+  --muted-2:#828282;
+  --chip-text:#b4b4b4;
+  --white:#fff;
+  --black:#000;
+  --green:#34d17a;
+  --green-text:#3ce085;
+  --orange:#ff9f0a;
+  --orange-text:#ff9f0a;                /* orange used as text: darker in light */
+  --red:#ff5a5f;
+  --yellow:#ffd23f;
+  --blue:#3ec9ff;
+  --purple:#c69bff;
+  --pink:#ff6ad5;
+  --heart:#ff4d6d;                      /* like, favourite */
+  --green-soft:rgba(52,209,122,.14);    /* tinted chip behind green text */
+  --on-green:#04140a;                   /* text and checks on --green, same in both themes */
+  --object:#2c2c2c;                     /* a free-standing grey object with no card under it: island, goo bubbles */
+  --inverse:#fff;                       /* primary pills, thumbs, drops */
+  --on-inverse:#000;                    /* content on top of --inverse */
+  --rim:transparent;          /* no strokes anywhere (Noah, 9 Nov 2026) */ /* 1px inner edge on surfaces */
+  --focus-rim:transparent;
+  --glow:rgba(255,255,255,.16);         /* cursor light on tiles */
+  --sh:0;                               /* drop shadow strength multiplier; 0 = no shadows anywhere (Noah, 9 Nov 2026) */
+  color-scheme:dark;
+
+  /* ---------- type ---------- */
+  --font:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --fs-2xs:11px;
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-base:15px;
+  --fs-lg:16px;
+  --fs-xl:17px;
+  --fw-regular:400;
+  --fw-medium:500;
+  --fw-bold:600;
+
+  /* ---------- radius ---------- */
+  --r-card:28px;
+  --r-tile:14px;
+  --r-bar:5px;
+  --r-pill:999px;
+  /* inner radius = outer radius - the padding between them. Usual steps: */
+  --r-xs:6px;                           /* keys, tiny chips */
+  --r-row:12px;                         /* rows, icon buttons, highlights inside a panel */
+  --r-panel:18px;                       /* bars, menus, small panels */
+  --r-sheet:24px;                       /* large panels */
+
+  /* ---------- motion: springs are "stiffness damping" ---------- */
+  /* Shared presets. A new component starts from these and only adds its own token when it truly needs a different feel. */
+  --spring-follow:900 50;      /* something held by the pointer: no overshoot, no lag */
+  --spring-settle:280 22;      /* letting go, landing on a value: one small overshoot */
+  --spring-soft:260 24;        /* large moves: panels, sheets, the whole component shifting */
+  --spring-lead:620 36;        /* stretchy highlight: the edge facing the move */
+  --spring-trail:190 19;       /* stretchy highlight: the edge that lags, this makes the stretch */
+  --spring-pop:520 16;         /* icon or number pop on select */
+  --spring-fade:420 32;        /* opacity and small slides */
+  --stagger:45;                /* ms between items entering one after another */
+  /* Rubber Dock */
+  --dock-lead:640 38;          /* edge of the pill that leads the move */
+  --dock-trail:150 16;         /* edge that lags behind: lower = more stretch */
+  --dock-drag-lead:1100 56;
+  --dock-drag-trail:320 26;
+  --dock-open-w:340 21;        /* dock -> card, width */
+  --dock-open-h:230 21;        /* dock -> card, height */
+  --dock-close:420 30;
+  --dock-pop:520 16;           /* icon pop on select */
+  --dock-expanded-w:340;       /* px */
+
+  /* Goo Menu */
+  --goo-out:230 15;            /* bubbles flying out */
+  --goo-in:520 34;             /* bubbles returning */
+  --goo-release:300 12;        /* snap back after a drag */
+  --goo-toast:260 17;          /* + morphing into the toast pill */
+  --goo-radius:112;            /* px, distance of bubbles from + */
+  --goo-stagger:45;            /* ms between bubbles */
+  --goo-toast-ms:2600;         /* how long the toast stays */
+  --goo-blur:10;               /* goo strength: higher = bubbles fuse from further away */
+
+  /* Morph Island */
+  --island-w:380 24;           /* width morph */
+  --island-h:300 22;           /* height morph, a bit softer so it lands after the width */
+  --island-radius:32;          /* px, max corner radius when tall */
+  --island-cycle-ms:2800;      /* autoplay step until the viewer interacts */
+
+  /* Hold Button */
+  --hold-ms:1200;              /* how long to hold */
+  --hold-release:260 14;       /* fill springing back when let go early */
+  --hold-morph:320 20;         /* pill <-> circle */
+  --hold-done-ms:1700;         /* how long the done state stays */
+
+  /* Jelly Slider */
+  --slider-follow:900 50;      /* thumb following the pointer */
+  --slider-bubble:420 22;      /* value bubble rising out of the thumb */
+  --slider-release:300 14;     /* snap back after over-drag */
+  --slider-blur:8;             /* goo strength between thumb and bubble */
+
+  /* Swipe Deck */
+  --deck-drag:900 50;          /* top card following the pointer */
+  --deck-return:280 16;        /* snapping back when not thrown far enough */
+  --deck-threshold:110;        /* px of drag that counts as a decision */
+
+  /* Springy Input */
+  --input-caret:700 32;        /* caret travel; it stretches with speed */
+  --input-morph:300 20;        /* field <-> success pill */
+
+  /* Pull to Refresh */
+  --pull-threshold:88;         /* px of pull that triggers a refresh */
+  --pull-return:260 18;        /* list springing back */
+  --pull-hold-ms:1300;         /* how long the spinner runs */
+
+  /* Magnetic Tiles */
+  --tile-pull:12;              /* px a tile moves toward the cursor */
+  --tile-tilt:12;              /* deg of 3D tilt */
+  --tile-open:300 24;          /* tile -> card morph */
+
+  /* Glass Lens */
+  --lens-follow:180 17;        /* lens chasing the cursor, a little lazy like a drop of water */
+  --lens-zoom:1.7;             /* magnification at rest */
+  --lens-zoom-press:2.4;       /* magnification while pressed */
+  --lens-size:150;             /* px */
+
+  /* Morph Select */
+  --select-open:360 24;        /* trigger <-> menu */
+  --select-hl:620 34;          /* highlight pill edges (leading edge) */
+  --select-reorder:260 21;     /* rows sliding to their new place */
+
+  /* Parallax Ticket */
+  --ticket-tilt:14;            /* deg */
+  --ticket-depth:12;           /* px of parallax for the front layer */
+  --ticket-flip:170 15;        /* flip spring, a little overshoot */
+
+  /* Wheel Picker */
+  --wheel-snap:240 24;         /* settling on the nearest value */
+  --wheel-decay:5;             /* momentum decay per second: lower = spins longer */
+
+  /* Trends */
+  --trend-menu:330 25;         /* "..." button growing into the menu */
+  --trend-fly:260 20;          /* the three dots flying into the menu icons */
+  --trend-row:300 28;          /* row height: dismiss, undo, show more */
+  --trend-live-ms:2200;        /* how often a post count rolls */
+  --trend-tick-ms:1100;        /* how often the charts get a new point */
+  --trend-expand:280 24;       /* row opening into the big chart */
+  --trend-rank:260 22;         /* rows swapping places when the ranking changes */
+
+  /* Side Nav */
+  --nav-lead:560 34;           /* hover pill: edge moving toward the new item */
+  --nav-trail:220 21;          /* hover pill: edge catching up, this makes it stretch */
+
+  /* Rolling Counter */
+  --count-roll:320 24;         /* each digit column rolling to its value: lower damping = more bounce */
+  --count-width:380 22;        /* columns growing in and folding away, this stretches the pill */
+  --count-press:600 18;        /* button squash, number pop and lean */
+  --count-stagger:45;          /* ms each higher column waits, so a carry ripples left */
+  --count-blur:1;              /* motion blur strength, 0 = off */
+  --count-decay:3.5;           /* fling decay per second: lower = coasts longer */
+  --count-snap:260 24;         /* ruler settling on the nearest tick */
+  --count-gap:14;              /* ruler: px between ticks */
+  --count-fisheye:60;          /* ruler: how much ticks swell near the marker, 0..100 */
+  --count-flip:140;            /* split flap: ms per fold */
+}
+
+/* ---------- light mode ---------- */
+:root[data-theme="light"]{
+  --stage:#fff;
+  --card:#f7f7f6;
+  --surface:#fff;
+  --fill-1:rgba(23,24,26,.04);
+  --fill-2:rgba(23,24,26,.07);
+  --fill-3:rgba(23,24,26,.12);
+  --line:rgba(23,24,26,.16);
+  --text:#17181a;
+  --text-2:#3c3b37;
+  --muted:#6f6e68;
+  --muted-2:#85847e;
+  --chip-text:#5c5b56;
+  --green-text:#15803d;
+  --orange-text:#c2660a;
+  --object:#e6e5e2;
+  --inverse:#0e0f11;
+  --on-inverse:#f4f3f1;
+  --rim:transparent;
+  --focus-rim:transparent;
+  --glow:rgba(23,24,26,.06);
+  --sh:0;
+  color-scheme:light;
+}
+
+/* ---------- both themes at once ----------
+   For a component that shows the dark and the light look side by side (Pull cord:
+   the light floods out of the bulb). Same values as the two blocks above, colour only. */
+.theme-dark{
+  --card:#171717;--surface:#262626;--object:#2c2c2c;
+  --fill-1:rgba(255,255,255,.05);--fill-2:rgba(255,255,255,.09);--fill-3:rgba(255,255,255,.14);
+  --text:#fff;--text-2:rgba(255,255,255,.78);--muted:#9a9a9a;--muted-2:#828282;
+  --inverse:#fff;--on-inverse:#000;color-scheme:dark;
+}
+.theme-light{
+  --card:#f7f7f6;--surface:#fff;--object:#e6e5e2;
+  --fill-1:rgba(23,24,26,.04);--fill-2:rgba(23,24,26,.07);--fill-3:rgba(23,24,26,.12);
+  --text:#17181a;--text-2:#3c3b37;--muted:#6f6e68;--muted-2:#85847e;
+  --inverse:#0e0f11;--on-inverse:#f4f3f1;color-scheme:light;
+}
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--stage);color:var(--text);overflow:hidden;font-family:var(--font);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+:root{--accent:#3cc0ad;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+[data-av]{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(70% 70% at var(--p1),var(--av-l) 0,transparent 70%),radial-gradient(60% 60% at var(--p2),var(--av-p) 0,transparent 70%),radial-gradient(75% 75% at var(--p3),var(--av-b) 0,transparent 72%),var(--av-a)!important;background-blend-mode:overlay,normal,normal,normal,normal!important}
+[data-av="3"]{--av-l:#d6ff5a;--av-a:#22d39a;--av-b:#0a8a8f;--av-p:#efffb0;--p1:65.6% -2.9%;--p2:107.4% 65.4%;--p3:29.2% 105.9%}
+[data-av="6"]{--av-l:#7dffea;--av-a:#1fa8ff;--av-b:#3a3cff;--av-p:#c9fff5;--p1:90.0% 12.0%;--p2:92.0% 92.0%;--p3:4.0% 88.0%}
+[data-av="8"]{--av-l:#c2ffd6;--av-a:#2fe08a;--av-b:#0a9a6a;--av-p:#e2ffec;--p1:37.1% -3.6%;--p2:107.4% 34.6%;--p3:59.9% 108.8%}
+[data-av="2"]{--av-l:#7fe3ff;--av-a:#2b8cff;--av-b:#5a35ff;--av-p:#cdf3ff;--p1:102.9% 65.6%;--p2:34.6% 107.4%;--p3:-5.9% 29.2%}
+
+/* ---------- stage and slides ---------- */
+.brand{position:fixed;left:22px;top:20px;z-index:5;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--accent);font-weight:500}
+.count{position:fixed;right:22px;top:20px;z-index:5;font:500 12px/1 var(--mono);color:var(--muted-2)}
+.slides{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 22px 150px;will-change:transform,opacity,filter}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+h1,h2{font-weight:var(--fw-bold);letter-spacing:-.04em;line-height:1.1}
+h2{font-size:clamp(28px,5.4vw,56px);max-width:15em}
+h2 .m{color:var(--muted)}
+.sub{max-width:36em;margin-top:24px;font-size:clamp(15px,2.1vw,18px);line-height:1.6;color:var(--muted)}
+.sub b{color:var(--text-2);font-weight:var(--fw-medium)}
+.hint{position:fixed;left:0;right:0;bottom:104px;text-align:center;font:400 12px/1 var(--mono);color:var(--muted-2);z-index:2}
+.it{opacity:0;filter:blur(5px);transform:translate3d(0,14px,0) scale(.985);transition:opacity .2s ease,transform .3s ease,filter .2s ease}
+.slide.on .it{opacity:1;filter:none;transform:none;transition:opacity .5s ease calc(var(--i,0)*70ms + 120ms),transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i,0)*70ms + 120ms),filter .5s ease calc(var(--i,0)*70ms + 120ms)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:30px}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;font:500 14px/1 var(--font);text-decoration:none;color:var(--on-inverse);background:var(--inverse);user-select:auto}
+.btn.g{background:var(--fill-2);color:var(--text)}
+
+/* Word Roll (template: word-roll) */
+.roll{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.26em;white-space:nowrap;cursor:pointer;outline:none;max-width:100%;
+  font-size:clamp(25px,6.4vw,64px);font-weight:var(--fw-bold);letter-spacing:-.035em;line-height:1.25}
+.lead{color:var(--muted)}
+.slot{position:relative;display:block;height:1.25em;color:var(--text);clip-path:inset(0 -.5em)}
+.word{position:absolute;left:0;top:0;display:flex}
+.ch{display:inline-block;white-space:pre;will-change:transform,opacity}
+@media(max-width:640px){.roll{flex-direction:column}}
+/* Goo Morph (template: goo-morph) */
+.morph{position:relative;width:min(100%,720px);height:1.2em;color:var(--text);font-size:min(72px,calc(100vw * .125));font-weight:var(--fw-bold);letter-spacing:-.045em;line-height:1.2;cursor:pointer}
+.morph.melting{filter:url(#melt)}
+.w{position:absolute;inset:0;display:grid;place-items:center;white-space:nowrap;will-change:filter,opacity}
+/* Scramble Text (template: scramble-text) */
+.scr{display:inline-block;white-space:pre;cursor:default;max-width:100%;font-family:var(--mono);font-size:min(34px,calc(100vw * .046));font-weight:var(--fw-medium);letter-spacing:-.01em;line-height:1.3}
+.scr .c{color:var(--muted-2)}.scr .c.ok{color:var(--text)}
+.caret{display:inline-block;width:.56em;height:1.08em;margin-left:.1em;vertical-align:-.18em;background:var(--inverse);border-radius:2px}
+/* proof chart (bars from rubber-dock) */
+.chart{display:flex;align-items:flex-end;gap:clamp(8px,2vw,18px);height:clamp(150px,26vh,230px);width:min(100%,560px);margin-top:34px;background:var(--fill-1);border-radius:var(--r-card);padding:20px 22px 0}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:8px}
+.col .bar{width:100%;border-radius:var(--r-bar);background:var(--fill-3);height:0;position:relative}
+.col .bar.hi{background:var(--green)}
+.col b{font-size:var(--fs-md);font-weight:var(--fw-bold);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.col span{font:400 11px/1.3 var(--mono);color:var(--muted);height:34px;text-align:center}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.pill{background:var(--fill-2);color:var(--chip-text);border-radius:999px;padding:8px 14px;font:500 13px/1 var(--font)}
+.src{max-width:40em;margin-top:18px;font:400 11.5px/1.6 var(--mono);color:var(--muted-2)}
+
+/* ---------- dock (template: rubber-dock) ---------- */
+.dock{position:fixed;left:50%;bottom:22px;z-index:10;width:68px;height:68px;border-radius:34px;background:var(--surface);overflow:hidden;transform:translateX(-50%);will-change:width,height,transform}
+.tabs{position:absolute;left:50%;bottom:6px;width:296px;height:56px;transform:translateX(-50%);touch-action:none;cursor:grab}
+.tabs.dragging{cursor:grabbing}
+.icons{position:absolute;inset:0;display:flex;gap:4px}
+.icons > *{width:56px;height:56px;display:grid;place-items:center;flex:none}
+.icons.base button{background:none;border:0;color:var(--muted);cursor:inherit;border-radius:28px;outline:none}
+.icons.top{pointer-events:none;color:var(--on-inverse)}
+.icons svg{width:22px;height:22px;display:block}
+.indicator{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:28px;background:var(--inverse);pointer-events:none}
+.panels{position:absolute;left:50%;top:0;width:calc(var(--dock-expanded-w) * 1px);height:300px;transform:translateX(-50%)}
+.panel{position:absolute;left:0;right:0;top:0;padding:20px 20px 8px;pointer-events:none;text-align:left}
+.panel.on{pointer-events:auto}
+.pit{opacity:0;filter:blur(5px);transform:translate3d(var(--x,0px),var(--y,10px),0) scale(.98);transition:opacity .16s ease,transform .28s ease,filter .16s ease}
+.panel.on .pit{opacity:1;filter:none;transform:none;transition:opacity .4s ease calc(var(--i,0)*45ms + 70ms),transform .7s cubic-bezier(.16,1,.3,1) calc(var(--i,0)*45ms + 70ms),filter .4s ease calc(var(--i,0)*45ms + 70ms)}
+.prep .pit{transition:none!important}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.head h3{font-size:var(--fs-lg);font-weight:var(--fw-bold);letter-spacing:-.01em}
+.head small{font-size:var(--fs-xs);color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--text);background:var(--fill-3)}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:var(--fs-sm);font-weight:var(--fw-medium)}
+.row .tx span{display:block;font-size:var(--fs-xs);color:var(--muted);line-height:1.35}
+.notes{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:6;width:min(560px,calc(100vw - 32px));background:var(--surface);border-radius:var(--r-panel);padding:14px 16px;font-size:13px;line-height:1.55;color:var(--text-2);display:none;user-select:text;-webkit-user-select:text}
+.notes.show{display:block}
+.notes small{display:block;font:500 11px/1 var(--mono);color:var(--muted);margin-bottom:8px;letter-spacing:.12em}
+.foot{position:fixed;left:0;right:0;bottom:4px;text-align:center;font:400 10px/1 var(--mono);color:var(--muted-2);z-index:2;opacity:.7}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="melt"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter></svg>
+<div class="brand"><b>Artemis</b> Biolabs</div><div class="count" id="count">01 / 05</div>
+<div class="notes" id="notes" role="note"><small>SPEAKER NOTES, PRESS N TO HIDE</small><span id="notesText"></span></div>
+
+<main class="slides" id="slides">
+ <section class="slide" data-i="0" aria-label="Thesis">
+  <p class="eyebrow it" style="--i:0">Our thesis</p>
+  <div class="it" style="--i:1"><div class="roll" id="roll" role="button" tabindex="0"><span class="lead" aria-hidden="true">Computational biology, built for</span><span class="slot" id="slot" aria-hidden="true"></span></div></div>
+  <p class="sub it" style="--i:2">A boutique concierge computational biology firm. <b>The in-house comp bio team a lab does not have, without the hire.</b></p>
+  <div class="btns it" style="--i:3"><a class="btn" href="#" data-go="1">See how we work</a></div>
+ </section>
+ <section class="slide" data-i="1" aria-label="Method">
+  <p class="eyebrow it" style="--i:0">The hunt</p>
+  <h2 class="it" style="--i:1">The data is the forest. <span class="m">The discovery is the quarry.</span></h2>
+  <p class="sub it" style="--i:2" id="gooLead">We read your data, and public data beside it, across</p>
+  <div class="it" style="--i:3;width:100%;display:flex;justify-content:center;margin-top:10px"><div class="morph" id="morph" role="status" aria-label="Spatial"><span class="w" id="ga" aria-hidden="true"></span><span class="w" id="gb" aria-hidden="true"></span></div></div>
+  <p class="sub it" style="--i:4">Open the dock card to see the five steps behind every result.</p>
+ </section>
+ <section class="slide" data-i="2" aria-label="Proof">
+  <p class="eyebrow it" style="--i:0">A public dataset, re-read</p>
+  <h2 class="it" style="--i:1">Immune share of spot RNA climbs <span class="m">from 0.3% to 37.7%</span></h2>
+  <div class="chart it" style="--i:2" id="chart" role="img" aria-label="Immune share of spot RNA in four dental pulp sections: healthy 0.3%, reversible 1.8%, irreversible T06 22.0%, irreversible T04 37.7%"></div>
+  <p class="src it" style="--i:3">Visium v2 CytAssist FFPE, public GEO GSE322883, four dental pulp sections, 4,516 spots. Cell-class shares by NNLS deconvolution against public pulp references: heuristic, one section per condition, no p-values. We also report what we could not reproduce from the paper.</p>
+ </section>
+ <section class="slide" data-i="3" aria-label="Team">
+  <p class="eyebrow it" style="--i:0">The people behind it</p>
+  <div class="it" style="--i:1"><p class="scr" id="scr" role="status"></p></div>
+  <p class="sub it" style="--i:2"><b>Bella Germano</b>, Co-Founder and COO, and <b>Logan Beharry</b>, Co-Founder and CEO. Both Caltech B.S. Artemis is backed by Bill Gross, founder of Idealab and a fellow Caltech alum.</p>
+  <div class="pills it" style="--i:3"><span class="pill">Caltech</span><span class="pill">Idealab</span></div>
+ </section>
+ <section class="slide" data-i="4" aria-label="Join the hunt">
+  <p class="eyebrow it" style="--i:0">Join the hunt</p>
+  <h2 class="it" style="--i:1">Join Artemis. <span class="m">Join the hunt for answers in big data.</span></h2>
+  <p class="sub it" style="--i:2">Bring a dataset and a question. We scope one project, run it, and hand you the figures, the code and a portal you can query.</p>
+  <div class="btns it" style="--i:3"><a class="btn" href="https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping" target="_blank" rel="noopener">Book a scoping call</a><a class="btn g" href="mailto:logan@artemislabs.bio">logan@artemislabs.bio</a></div>
+ </section>
+</main>
+<div class="hint" id="hint">Drag the dock, use arrow keys, or tap a tab. Tap the active tab to open its card.</div>
+
+<div class="dock" id="dock">
+ <div class="panels">
+  <section class="panel" data-i="0">
+   <div class="head pit" style="--i:0"><h3>What Artemis is</h3><small>Thesis</small></div>
+   <div class="row pit" style="--i:1"><div class="av" data-av="3" aria-hidden="true"></div><div class="tx"><b>A team, not a product</b><span>Computational biologists and software engineers on your problem.</span></div></div>
+   <div class="row pit" style="--i:2"><div class="av" data-av="6" aria-hidden="true"></div><div class="tx"><b>Built for labs without comp bio</b><span>The analyst a PI has no in-house hire for.</span></div></div>
+   <div class="row pit" style="--i:3"><div class="av" data-av="8" aria-hidden="true"></div><div class="tx"><b>Public data included</b><span>Your data read against what the field has already deposited.</span></div></div>
+  </section>
+  <section class="panel" data-i="1">
+   <div class="head pit" style="--i:0"><h3>Five steps per result</h3><small>Method</small></div>
+   <div class="row pit" style="--i:1"><div class="av" data-av="3" aria-hidden="true">1</div><div class="tx"><b>Literature review first</b><span>Tools picked against written selection criteria.</span></div></div>
+   <div class="row pit" style="--i:2"><div class="av" data-av="6" aria-hidden="true">2</div><div class="tx"><b>Run on your data</b><span>The chosen pipeline, with its settings recorded.</span></div></div>
+   <div class="row pit" style="--i:3"><div class="av" data-av="8" aria-hidden="true">3</div><div class="tx"><b>Check against public data</b><span>Optimized and compared with deposited expression data.</span></div></div>
+   <div class="row pit" style="--i:4"><div class="av" data-av="2" aria-hidden="true">4</div><div class="tx"><b>Figure, then its code</b><span>Every figure ships with the script that made it.</span></div></div>
+  </section>
+  <section class="panel" data-i="2">
+   <div class="head pit" style="--i:0"><h3>Reading the example</h3><small>Proof</small></div>
+   <div class="row pit" style="--i:1"><div class="av" data-av="3" aria-hidden="true"></div><div class="tx"><b>Four sections, four states</b><span>Healthy C10, reversible T01, irreversible T06 and T04.</span></div></div>
+   <div class="row pit" style="--i:2"><div class="av" data-av="6" aria-hidden="true"></div><div class="tx"><b>Ratio of mean shares</b><span>0.004, 0.03, 0.73 and 1.30 immune to fibroblast.</span></div></div>
+   <div class="row pit" style="--i:3"><div class="av" data-av="8" aria-hidden="true"></div><div class="tx"><b>Limits stated on the slide</b><span>Heuristic deconvolution, n=1 per condition, no p-values.</span></div></div>
+  </section>
+  <section class="panel" data-i="3">
+   <div class="head pit" style="--i:0"><h3>Founders</h3><small>Artemis Biolabs</small></div>
+   <div class="row pit" style="--i:1"><div class="av" data-av="2" aria-hidden="true">LB</div><div class="tx"><b>Logan Beharry</b><span>Co-Founder and CEO, Caltech B.S.</span></div></div>
+   <div class="row pit" style="--i:2"><div class="av" data-av="8" aria-hidden="true">BG</div><div class="tx"><b>Bella Germano</b><span>Co-Founder and COO, Caltech B.S.</span></div></div>
+   <div class="row pit" style="--i:3"><div class="av" data-av="6" aria-hidden="true">I</div><div class="tx"><b>Backed by Bill Gross</b><span>Founder of Idealab and a fellow Caltech alum.</span></div></div>
+  </section>
+  <section class="panel" data-i="4">
+   <div class="head pit" style="--i:0"><h3>Working together</h3><small>Next</small></div>
+   <div class="row pit" style="--i:1"><div class="av" data-av="3" aria-hidden="true"></div><div class="tx"><b>Scoping call</b><span>One question, one dataset, agreed up front.</span></div></div>
+   <div class="row pit" style="--i:2"><div class="av" data-av="6" aria-hidden="true"></div><div class="tx"><b>A portal for each project</b><span>Query the results yourself, with the code beside them.</span></div></div>
+   <div class="row pit" style="--i:3"><div class="av" data-av="8" aria-hidden="true"></div><div class="tx"><b>Weekly meetings, dedicated Slack</b><span>For labs that continue past the first project.</span></div></div>
+  </section>
+ </div>
+ <div class="tabs" id="tabs">
+  <div class="icons base" id="baseIcons" role="tablist" aria-label="Sections"></div>
+  <div class="indicator" id="ind"></div>
+  <div class="icons top" id="topIcons" aria-hidden="true"></div>
+ </div>
+</div>
+<div class="foot">Draft for review. Not for redistribution.</div>
+
+<script>
+// Tiny spring engine shared by every component.
+// Springs, sim-time timers (so slow-mo slows them too), one rAF loop, and token readers.
+window.Motion = (() => {
+  // theme: shared by every page through localStorage, live-updated by the gallery
+  const setTheme = t => { document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; };
+  try { setTheme(localStorage.getItem('ms-theme')); } catch { setTheme('dark'); }
+  addEventListener('storage', e => { if (e.key === 'ms-theme') setTheme(e.newValue); });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = (x, k = 400, c = 30) => ({ x, v: 0, t: x, k, c });
+  const tune = (s, k, c) => { s.k = k; s.c = reduce ? 2 * Math.sqrt(k) : c; };
+  const step = (s, dt) => { const a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // tokens from shared/tokens.css
+  const token = (name, fallback = '') =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  const num = (name, fallback) => parseFloat(token(name, String(fallback)));
+  const spring = (name, fallback) => token(name, fallback).split(/\s+/).map(Number);
+
+  let timeScale = 1;
+  const timers = [];
+  const after = (sec, fn) => { const t = { t: sec, fn }; timers.push(t); return t; };
+  const cancel = t => { const i = timers.indexOf(t); if (i > -1) timers.splice(i, 1); };
+
+  // slow motion, synced with a parent page when embedded
+  const slowListeners = [];
+  function setSlow(v, fromParent = false) {
+    timeScale = v ? .25 : 1;
+    slowListeners.forEach(f => f(v));
+    if (!fromParent && parent !== window) parent.postMessage({ type: 'motion:slow-changed', on: v }, '*');
+  }
+  addEventListener('message', e => {
+    if (e.data && e.data.type === 'motion:slow') setSlow(!!e.data.on, true);
+    if (e.data && e.data.type === 'motion:theme') setTheme(e.data.theme);
+  });
+
+  const comps = [];
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30) * timeScale; last = now;
+    for (let i = timers.length - 1; i >= 0; i--) {
+      if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
+    }
+    const sub = 4;
+    for (let k = 0; k < sub; k++) comps.forEach(c => c.frame(dt / sub));
+    comps.forEach(c => c.render());
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  return {
+    S, tune, step, clamp, token, num, spring, after, cancel,
+    register: c => comps.push(c),
+    get timeScale() { return timeScale; },
+    get slow() { return timeScale !== 1; },
+    setSlow, onSlow: f => slowListeners.push(f),
+    svg: (p, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+  };
+})();
+
+
+</script>
+<script>
+(() => {
+const { S, tune, step, clamp, spring, num, svg, after, cancel } = Motion;
+const $ = id => document.getElementById(id);
+const NOTES = [
+ 'Thesis. Artemis is a boutique concierge computational biology firm: the in-house comp bio team a lab does not have, without the hire. Not a product company. The rolling line names who it is for.',
+ 'Method. The hunt is the brand spine: data is the forest, discovery the quarry. Spatial, single-cell, long-read and bulk RNA-seq are the data types we work in. Every result ships as figure plus the script that made it.',
+ 'Proof. Real public data, GEO GSE322883, four dental pulp Visium sections. Immune share of spot RNA: 0.3% healthy, 1.8% reversible, 22.0% T06, 37.7% T04. Deconvolution is NNLS and heuristic, one section per condition, so no p-values. We state plainly what we did not reproduce from the paper.',
+ 'Team. Two founders, both Caltech B.S. Backed by Bill Gross, founder of Idealab and a fellow Caltech alum (the line Logan asked to use). Founder photos and logos are not on this draft yet.',
+ 'Close. One scoping call, one dataset, one question. Pricing is verbal on the call and never on a slide. Booking link is the reanalysis pilot scoping page.'
+];
+const N = 5, slides = [...document.querySelectorAll('.slide')], panels = [...document.querySelectorAll('.panel')];
+
+/* ---------- Word Roll ---------- */
+(() => {
+ const roll = $('roll'), slot = $('slot'), WORDS = ['your lab','PIs without a bioinformatician','your public data','the next paper'], width = S(0,320,30);
+ let live = [], i = 0, timer = null;
+ const make = word => { const el = document.createElement('span'); el.className = 'word';
+  const letters = [...word].map(ch => { const l = document.createElement('span'); l.className = 'ch'; l.textContent = ch; el.appendChild(l); return { el: l, s: S(1,420,26) }; });
+  slot.appendChild(el); return { el, letters, out:false }; };
+ const show = (word, first) => {
+  live.forEach(w => { if (w.out) return; w.out = true; w.letters.forEach((l,k) => after(k*.022, () => { l.s.t = -1; })); after(1, () => { w.el.remove(); live = live.filter(x => x !== w); }); });
+  const w = make(word); w.letters.forEach((l,k) => { if (first) l.s.x = l.s.t = 0; else after(.06 + k*.028, () => { l.s.t = 0; }); });
+  live.push(w); width.t = w.el.offsetWidth; if (first) width.x = width.t; roll.setAttribute('aria-label','Computational biology, built for ' + word); };
+ const schedule = () => { if (timer) cancel(timer); timer = after(2.6, next); };
+ const next = () => { i = (i+1) % WORDS.length; show(WORDS[i]); schedule(); };
+ roll.addEventListener('click', next);
+ roll.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+ show(WORDS[0], true); schedule();
+ const remeasure = () => { const w = live[live.length-1]; if (w) { width.t = w.el.offsetWidth; width.x = width.t; } };
+ if (document.fonts) document.fonts.ready.then(remeasure); addEventListener('resize', remeasure);
+ Motion.register({ frame(dt){ step(width,dt); live.forEach(w => w.letters.forEach(l => step(l.s,dt))); },
+  render(){ slot.style.width = width.x + 'px'; live.forEach(w => w.letters.forEach(l => { const y = l.s.x; l.el.style.transform = `translateY(${y*105}%)`; l.el.style.opacity = clamp(1-Math.abs(y)*.9,0,1); })); } });
+})();
+
+/* ---------- Goo Morph ---------- */
+(() => {
+ const box = $('morph'), A = $('ga'), B = $('gb'), WORDS = ['Spatial','Single-cell','Long-read','Bulk RNA-seq'], MELT = 1.05, HOLD = 1.7;
+ let cur = 0, nxt = 0, t = 0, melting = false, hold = HOLD; A.textContent = WORDS[0];
+ const go = i => { if (melting || i === cur) return; nxt = i; t = 0; melting = true; A.textContent = WORDS[cur]; B.textContent = WORDS[nxt]; box.classList.add('melting'); box.setAttribute('aria-label', WORDS[nxt]); };
+ box.addEventListener('click', () => go((cur+1) % WORDS.length));
+ const look = (el,f) => { el.style.filter = f >= 1 ? 'none' : `blur(${Math.min(8/f-8,100).toFixed(2)}px)`; el.style.opacity = Math.pow(f,.4).toFixed(3); };
+ const ease = x => x*x*(3-2*x);
+ Motion.register({ frame(dt){ if (melting) { t += dt/MELT; if (t >= 1) { cur = nxt; melting = false; hold = HOLD; A.textContent = WORDS[cur]; B.textContent = ''; box.classList.remove('melting'); } } else if ((hold -= dt) <= 0) go((cur+1) % WORDS.length); },
+  render(){ if (melting) { const f = ease(clamp(t,0,1)); look(A,1-f); look(B,f); } else { look(A,1); B.style.opacity = 0; } } });
+})();
+
+/* ---------- Scramble Text ---------- */
+(() => {
+ const line = $('scr'), PHRASES = ['Built by Caltech researchers','Founded by two Caltech graduates','Backed by Bill Gross of Idealab'];
+ const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%&*+=/<>', glyph = () => GLYPHS[(Math.random()*GLYPHS.length)|0], HOLD = 2.8, FLICKER = .055;
+ const caret = document.createElement('span'); caret.className = 'caret'; caret.setAttribute('aria-hidden','true'); line.appendChild(caret);
+ let cells = [], clock = 0, idx = 0, running = false, hold = HOLD;
+ function decode(text){ const n = Math.max(text.length, cells.length);
+  while (cells.length < n) { const el = document.createElement('span'); el.className = 'c'; el.setAttribute('aria-hidden','true'); line.insertBefore(el, caret); cells.push({el}); }
+  cells.forEach((c,k) => { c.to = text[k] ?? ''; c.at = clock + .18 + k*.035 + Math.random()*.28; c.tick = 0; c.done = false; c.el.classList.remove('ok'); });
+  running = true; line.setAttribute('aria-label', text); }
+ line.addEventListener('pointerenter', () => { if (!running) decode(PHRASES[idx]); });
+ decode(PHRASES[0]);
+ Motion.register({ frame(dt){ clock += dt; if (!running && (hold -= dt) <= 0) { idx = (idx+1) % PHRASES.length; decode(PHRASES[idx]); } },
+  render(){ if (running) { let left = 0; cells.forEach(c => { if (c.done) return;
+    if (clock >= c.at) { c.done = true; if (c.to === '') c.el.remove(); else { c.el.textContent = c.to; c.el.classList.add('ok'); } }
+    else { left++; if (c.to === ' ') { c.el.textContent = ' '; c.el.classList.add('ok'); } else if (clock >= c.tick) { c.el.textContent = glyph(); c.tick = clock + FLICKER; } } });
+   if (!left) { cells = cells.filter(c => c.to !== ''); running = false; hold = HOLD; } }
+   caret.style.opacity = running || (clock*1.8)%2 < 1 ? 1 : 0; } });
+})();
+
+/* ---------- proof bars: spring up when the slide opens ---------- */
+const BARS = [['0.3%','Healthy C10',.3],['1.8%','Reversible T01',1.8],['22.0%','Irreversible T06',22.0],['37.7%','Irreversible T04',37.7]];
+const chart = $('chart'), bars = BARS.map(([v,l,x],k) => { const c = document.createElement('div'); c.className = 'col'; c.innerHTML = `<b>${v}</b><div class="bar${k===3?' hi':''}"></div><span>${l}</span>`; chart.appendChild(c); return { el: c.querySelector('.bar'), s: S(0,280,20), v: x/37.7 }; });
+const growBars = on => bars.forEach((b,k) => after(on ? .35 + k*.12 : 0, () => { b.s.t = on ? b.v : 0; }));
+Motion.register({ frame(dt){ bars.forEach(b => step(b.s,dt)); }, render(){ const h = chart.clientHeight - 20 - 34 - 28; bars.forEach(b => { b.el.style.height = Math.max(0, b.s.x*h) + 'px'; }); } });
+
+/* ---------- slide transitions (springs) ---------- */
+const pos = slides.map((_,k) => S(k === 0 ? 0 : 1, 200, 26));
+let active = 0, expanded = false;
+const slideSet = i => { slides.forEach((s,k) => { s.classList.toggle('on', k === i); pos[k].t = k < i ? -1 : k > i ? 1 : 0; }); $('count').textContent = `0${i+1} / 0${N}`; $('notesText').textContent = NOTES[i]; growBars(i === 2); };
+Motion.register({ frame(dt){ pos.forEach(p => step(p,dt)); }, render(){ slides.forEach((s,k) => { const x = pos[k].x, a = Math.abs(x);
+  s.style.opacity = clamp(1 - a*1.15, 0, 1).toFixed(3); s.style.transform = `translate3d(${(x*70).toFixed(1)}px,0,0) scale(${(1 - Math.min(a,1)*.04).toFixed(4)})`;
+  s.style.filter = a > .02 ? `blur(${(Math.min(a,1)*8).toFixed(1)}px)` : 'none'; s.style.visibility = a > 1.4 ? 'hidden' : 'visible'; s.style.pointerEvents = k === active ? 'auto' : 'none'; }); } });
+
+/* ---------- Rubber Dock ---------- */
+const dock = $('dock'), tabs = $('tabs'), ind = $('ind'), baseIcons = $('baseIcons'), topIcons = $('topIcons');
+const ICONS = [
+ ['Thesis','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'],
+ ['Method','<path d="M4 18 9 12l4 3 7-9"/><path d="M4 6v12h16"/>'],
+ ['Proof','<path d="M5 20V12M12 20V5M19 20v-5"/>'],
+ ['Team','<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.600 5.500 4.600M15.500 14.800c2.200-.5 4.200.6 5 3.200"/>'],
+ ['Join','<path d="M12 3 20 8v8l-8 5-8-5V8z"/><path d="M12 12 20 8M12 12 4 8M12 12v9"/>'],
+];
+ICONS.forEach(([name,p]) => { const b = document.createElement('button'); b.setAttribute('role','tab'); b.setAttribute('aria-label',name); b.innerHTML = svg(p); baseIcons.appendChild(b); const d = document.createElement('div'); d.innerHTML = svg(p); topIcons.appendChild(d); });
+const btns = [...baseIcons.children], tops = [...topIcons.children];
+const T = { lead: spring('--dock-lead','640 38'), trail: spring('--dock-trail','150 16'), dragLead: spring('--dock-drag-lead','1100 56'), dragTrail: spring('--dock-drag-trail','320 26'), openW: spring('--dock-open-w','340 21'), openH: spring('--dock-open-h','230 21'), close: spring('--dock-close','420 30'), pop: spring('--dock-pop','520 16'), expW: num('--dock-expanded-w',340) };
+const TAB = 56, GAP = 4, TW = N*TAB + (N-1)*GAP, cx = i => TAB/2 + i*(TAB+GAP), COL = { W: TW + 12, H: TAB + 12 }, PANEL_H = 300;
+let panelH = []; const measure = () => { panelH = panels.map(p => Math.min(PANEL_H, p.offsetHeight)); };
+const expW = () => Math.min(T.expW, innerWidth - 24);
+const L = S(cx(0)-TAB/2), R = S(cx(0)+TAB/2), W = S(TAB+12,260,20), H = S(COL.H,400,34), nudge = S(0,300,18), pops = btns.map(() => S(1,...T.pop));
+const all = [L,R,W,H,nudge,...pops];
+function moveTo(center, dir, drag=false){ const lead = drag ? T.dragLead : T.lead, trail = drag ? T.dragTrail : T.trail;
+ if (dir === 0) { tune(L,600,44); tune(R,600,44); } else { const [l,r] = dir > 0 ? [trail,lead] : [lead,trail]; tune(L,...l); tune(R,...r); }
+ L.t = center - TAB/2; R.t = center + TAB/2; }
+function setActive(i, dirHint){ i = clamp(i,0,N-1); const dir = dirHint ?? Math.sign(cx(i) - (L.x+R.x)/2); moveTo(cx(i), dir); const prev = active; active = i; pops[i].v -= 3.2;
+ btns.forEach((b,j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+ slideSet(i); if (expanded && prev !== i) swapPanel(prev, i, Math.sign(i-prev)); }
+function setExpanded(v){ if (v === expanded) return; expanded = v;
+ if (v) { measure(); W.t = expW(); H.t = COL.H + panelH[active]; tune(W,...T.openW); tune(H,...T.openH); showPanel(active,0,true); }
+ else { W.t = COL.W; H.t = COL.H; tune(W,T.close[0]*.72,T.close[1]*.66); tune(H,...T.close); hidePanel(active,0); }
+ pops[active].v -= 2.4; $('hint').style.opacity = v ? 0 : 1; }
+function prep(p,x,y){ p.classList.add('prep'); p.style.setProperty('--x',x+'px'); p.style.setProperty('--y',y+'px'); void p.offsetWidth; p.classList.remove('prep'); }
+function showPanel(i,dir,fromClosed){ const p = panels[i]; prep(p, dir*28, fromClosed ? 14 : 0); requestAnimationFrame(() => p.classList.add('on')); }
+function hidePanel(i,dir){ const p = panels[i]; p.style.setProperty('--x', -dir*28+'px'); p.style.setProperty('--y', dir ? '0px' : '6px'); p.classList.remove('on'); }
+function swapPanel(from,to,dir){ hidePanel(from,dir); showPanel(to,dir,false); tune(H,260,20); H.t = COL.H + panelH[to]; }
+let drag = null, suppressClick = false;
+const rubber = (x,min,max,d=46) => x < min ? min - (1 - 1/((min-x)*.55/d + 1))*d : x > max ? max + (1 - 1/((x-max)*.55/d + 1))*d : x;
+const localX = e => { const r = dock.getBoundingClientRect(); return e.clientX - (r.left + r.width/2 - nudge.x) + TW/2; };
+tabs.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x0: e.clientX, last: localX(e), live: false, dir: 0 }; });
+tabs.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return;
+ if (!drag.live && Math.abs(e.clientX - drag.x0) > 4) { drag.live = true; tabs.setPointerCapture(e.pointerId); tabs.classList.add('dragging'); }
+ if (!drag.live) return; const raw = localX(e), d = raw - drag.last; drag.last = raw; if (Math.abs(d) > .5) drag.dir = Math.sign(d);
+ const c = rubber(raw, cx(0), cx(N-1)); moveTo(c, drag.dir, true); nudge.t = (c - clamp(c, cx(0), cx(N-1))) * .35; });
+const endDrag = e => { if (!drag || e.pointerId !== drag.id) return;
+ if (drag.live) { const c = (L.t + R.t)/2; nudge.t = 0; setActive(Math.round((c - cx(0))/(TAB+GAP) + drag.dir*.18), drag.dir || 0); suppressClick = true; setTimeout(() => suppressClick = false, 0); tabs.classList.remove('dragging'); }
+ drag = null; };
+tabs.addEventListener('pointerup', endDrag); tabs.addEventListener('pointercancel', endDrag);
+btns.forEach((b,i) => b.addEventListener('click', e => { e.stopPropagation(); if (suppressClick) return; if (i === active) setExpanded(!expanded); else setActive(i); }));
+document.addEventListener('click', e => { if (expanded && !dock.contains(e.target)) setExpanded(false); });
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setActive(+a.dataset.go); }));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') { setActive(active+1); btns[active].focus(); } else if (e.key === 'ArrowLeft') { setActive(active-1); btns[active].focus(); } else if (e.key === 'Escape') setExpanded(false); else if (e.key === 'n' || e.key === 'N') $('notes').classList.toggle('show'); });
+addEventListener('resize', () => { if (expanded) W.t = expW(); });
+Motion.register({ frame: dt => all.forEach(s => step(s,dt)),
+ render(){ const w = W.x, h = Math.max(H.x,40), open = clamp((h - COL.H)/PANEL_H,0,1), give = clamp(-H.v/9000,-.04,.04);
+  dock.style.width = w*(1+give) + 'px'; dock.style.height = h + 'px'; dock.style.borderRadius = Math.min(h/2, 34 - 8*open) + 'px'; dock.style.transform = `translateX(calc(-50% + ${nudge.x}px))`;
+  let l = L.x, r = R.x; if (r < l) [l,r] = [r,l]; const iw = Math.max(r-l,24), ih = TAB*clamp(1/Math.sqrt(iw/TAB),.66,1.1), top = (TAB-ih)/2;
+  ind.style.width = iw+'px'; ind.style.height = ih+'px'; ind.style.borderRadius = ih/2+'px'; ind.style.transform = `translate3d(${l}px,${top}px,0)`;
+  topIcons.style.clipPath = `inset(${top}px ${TW-l-iw}px ${TAB-top-ih}px ${l}px round ${ih/2}px)`;
+  pops.forEach((p,i) => { const t = `scale(${p.x})`; btns[i].firstChild.style.transform = t; tops[i].firstChild.style.transform = t; }); } });
+setActive(0,0);
+after(.35, () => { W.t = COL.W; tune(W,220,15); });
+if (location.hash.match(/^#s[1-5]$/)) setActive(+location.hash[2]-1, 0);
+})();
+</script></body></html>

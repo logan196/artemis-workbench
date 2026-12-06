@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biology Design Engine | Artemis Biolabs</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Motion Studies design tokens.
+   Single source of truth for color, type, radius and motion.
+   Edit here (or in Claude Design) and every component follows. */
+:root{
+  /* ---------- color ---------- */
+  --stage:#000;                         /* page background */
+  --card:#171717;                       /* component stage card (= white 9% on black) */
+  --surface:#262626;                    /* component body */
+  --fill-1:rgba(255,255,255,.05);       /* tiles, fields */
+  --fill-2:rgba(255,255,255,.09);       /* chips, badges */
+  --fill-3:rgba(255,255,255,.14);       /* tracks, avatars, bars */
+  --line:rgba(255,255,255,.12);
+  --text:#fff;
+  --text-2:rgba(255,255,255,.78);
+  --muted:#9a9a9a;
+  --muted-2:#828282;
+  --chip-text:#b4b4b4;
+  --white:#fff;
+  --black:#000;
+  --green:#34d17a;
+  --green-text:#3ce085;
+  --orange:#ff9f0a;
+  --orange-text:#ff9f0a;                /* orange used as text: darker in light */
+  --red:#ff5a5f;
+  --yellow:#ffd23f;
+  --blue:#3ec9ff;
+  --purple:#c69bff;
+  --pink:#ff6ad5;
+  --heart:#ff4d6d;                      /* like, favourite */
+  --green-soft:rgba(52,209,122,.14);    /* tinted chip behind green text */
+  --on-green:#04140a;                   /* text and checks on --green, same in both themes */
+  --object:#2c2c2c;                     /* a free-standing grey object with no card under it: island, goo bubbles */
+  --inverse:#fff;                       /* primary pills, thumbs, drops */
+  --on-inverse:#000;                    /* content on top of --inverse */
+  --rim:transparent;          /* no strokes anywhere (Noah, 9 Nov 2026) */ /* 1px inner edge on surfaces */
+  --focus-rim:transparent;
+  --glow:rgba(255,255,255,.16);         /* cursor light on tiles */
+  --sh:0;                               /* drop shadow strength multiplier; 0 = no shadows anywhere (Noah, 9 Nov 2026) */
+  color-scheme:dark;
+
+  /* ---------- type ---------- */
+  --font:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --fs-2xs:11px;
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-base:15px;
+  --fs-lg:16px;
+  --fs-xl:17px;
+  --fw-regular:400;
+  --fw-medium:500;
+  --fw-bold:600;
+
+  /* ---------- radius ---------- */
+  --r-card:28px;
+  --r-tile:14px;
+  --r-bar:5px;
+  --r-pill:999px;
+  /* inner radius = outer radius - the padding between them. Usual steps: */
+  --r-xs:6px;                           /* keys, tiny chips */
+  --r-row:12px;                         /* rows, icon buttons, highlights inside a panel */
+  --r-panel:18px;                       /* bars, menus, small panels */
+  --r-sheet:24px;                       /* large panels */
+
+  /* ---------- motion: springs are "stiffness damping" ---------- */
+  /* Shared presets. A new component starts from these and only adds its own token when it truly needs a different feel. */
+  --spring-follow:900 50;      /* something held by the pointer: no overshoot, no lag */
+  --spring-settle:280 22;      /* letting go, landing on a value: one small overshoot */
+  --spring-soft:260 24;        /* large moves: panels, sheets, the whole component shifting */
+  --spring-lead:620 36;        /* stretchy highlight: the edge facing the move */
+  --spring-trail:190 19;       /* stretchy highlight: the edge that lags, this makes the stretch */
+  --spring-pop:520 16;         /* icon or number pop on select */
+  --spring-fade:420 32;        /* opacity and small slides */
+  --stagger:45;                /* ms between items entering one after another */
+  /* Rubber Dock */
+  --dock-lead:640 38;          /* edge of the pill that leads the move */
+  --dock-trail:150 16;         /* edge that lags behind: lower = more stretch */
+  --dock-drag-lead:1100 56;
+  --dock-drag-trail:320 26;
+  --dock-open-w:340 21;        /* dock -> card, width */
+  --dock-open-h:230 21;        /* dock -> card, height */
+  --dock-close:420 30;
+  --dock-pop:520 16;           /* icon pop on select */
+  --dock-expanded-w:340;       /* px */
+
+  /* Goo Menu */
+  --goo-out:230 15;            /* bubbles flying out */
+  --goo-in:520 34;             /* bubbles returning */
+  --goo-release:300 12;        /* snap back after a drag */
+  --goo-toast:260 17;          /* + morphing into the toast pill */
+  --goo-radius:112;            /* px, distance of bubbles from + */
+  --goo-stagger:45;            /* ms between bubbles */
+  --goo-toast-ms:2600;         /* how long the toast stays */
+  --goo-blur:10;               /* goo strength: higher = bubbles fuse from further away */
+
+  /* Morph Island */
+  --island-w:380 24;           /* width morph */
+  --island-h:300 22;           /* height morph, a bit softer so it lands after the width */
+  --island-radius:32;          /* px, max corner radius when tall */
+  --island-cycle-ms:2800;      /* autoplay step until the viewer interacts */
+
+  /* Hold Button */
+  --hold-ms:1200;              /* how long to hold */
+  --hold-release:260 14;       /* fill springing back when let go early */
+  --hold-morph:320 20;         /* pill <-> circle */
+  --hold-done-ms:1700;         /* how long the done state stays */
+
+  /* Jelly Slider */
+  --slider-follow:900 50;      /* thumb following the pointer */
+  --slider-bubble:420 22;      /* value bubble rising out of the thumb */
+  --slider-release:300 14;     /* snap back after over-drag */
+  --slider-blur:8;             /* goo strength between thumb and bubble */
+
+  /* Swipe Deck */
+  --deck-drag:900 50;          /* top card following the pointer */
+  --deck-return:280 16;        /* snapping back when not thrown far enough */
+  --deck-threshold:110;        /* px of drag that counts as a decision */
+
+  /* Springy Input */
+  --input-caret:700 32;        /* caret travel; it stretches with speed */
+  --input-morph:300 20;        /* field <-> success pill */
+
+  /* Pull to Refresh */
+  --pull-threshold:88;         /* px of pull that triggers a refresh */
+  --pull-return:260 18;        /* list springing back */
+  --pull-hold-ms:1300;         /* how long the spinner runs */
+
+  /* Magnetic Tiles */
+  --tile-pull:12;              /* px a tile moves toward the cursor */
+  --tile-tilt:12;              /* deg of 3D tilt */
+  --tile-open:300 24;          /* tile -> card morph */
+
+  /* Glass Lens */
+  --lens-follow:180 17;        /* lens chasing the cursor, a little lazy like a drop of water */
+  --lens-zoom:1.7;             /* magnification at rest */
+  --lens-zoom-press:2.4;       /* magnification while pressed */
+  --lens-size:150;             /* px */
+
+  /* Morph Select */
+  --select-open:360 24;        /* trigger <-> menu */
+  --select-hl:620 34;          /* highlight pill edges (leading edge) */
+  --select-reorder:260 21;     /* rows sliding to their new place */
+
+  /* Parallax Ticket */
+  --ticket-tilt:14;            /* deg */
+  --ticket-depth:12;           /* px of parallax for the front layer */
+  --ticket-flip:170 15;        /* flip spring, a little overshoot */
+
+  /* Wheel Picker */
+  --wheel-snap:240 24;         /* settling on the nearest value */
+  --wheel-decay:5;             /* momentum decay per second: lower = spins longer */
+
+  /* Trends */
+  --trend-menu:330 25;         /* "..." button growing into the menu */
+  --trend-fly:260 20;          /* the three dots flying into the menu icons */
+  --trend-row:300 28;          /* row height: dismiss, undo, show more */
+  --trend-live-ms:2200;        /* how often a post count rolls */
+  --trend-tick-ms:1100;        /* how often the charts get a new point */
+  --trend-expand:280 24;       /* row opening into the big chart */
+  --trend-rank:260 22;         /* rows swapping places when the ranking changes */
+
+  /* Side Nav */
+  --nav-lead:560 34;           /* hover pill: edge moving toward the new item */
+  --nav-trail:220 21;          /* hover pill: edge catching up, this makes it stretch */
+
+  /* Rolling Counter */
+  --count-roll:320 24;         /* each digit column rolling to its value: lower damping = more bounce */
+  --count-width:380 22;        /* columns growing in and folding away, this stretches the pill */
+  --count-press:600 18;        /* button squash, number pop and lean */
+  --count-stagger:45;          /* ms each higher column waits, so a carry ripples left */
+  --count-blur:1;              /* motion blur strength, 0 = off */
+  --count-decay:3.5;           /* fling decay per second: lower = coasts longer */
+  --count-snap:260 24;         /* ruler settling on the nearest tick */
+  --count-gap:14;              /* ruler: px between ticks */
+  --count-fisheye:60;          /* ruler: how much ticks swell near the marker, 0..100 */
+  --count-flip:140;            /* split flap: ms per fold */
+}
+
+/* ---------- light mode ---------- */
+:root[data-theme="light"]{
+  --stage:#fff;
+  --card:#f7f7f6;
+  --surface:#fff;
+  --fill-1:rgba(23,24,26,.04);
+  --fill-2:rgba(23,24,26,.07);
+  --fill-3:rgba(23,24,26,.12);
+  --line:rgba(23,24,26,.16);
+  --text:#17181a;
+  --text-2:#3c3b37;
+  --muted:#6f6e68;
+  --muted-2:#85847e;
+  --chip-text:#5c5b56;
+  --green-text:#15803d;
+  --orange-text:#c2660a;
+  --object:#e6e5e2;
+  --inverse:#0e0f11;
+  --on-inverse:#f4f3f1;
+  --rim:transparent;
+  --focus-rim:transparent;
+  --glow:rgba(23,24,26,.06);
+  --sh:0;
+  color-scheme:light;
+}
+
+/* ---------- both themes at once ----------
+   For a component that shows the dark and the light look side by side (Pull cord:
+   the light floods out of the bulb). Same values as the two blocks above, colour only. */
+.theme-dark{
+  --card:#171717;--surface:#262626;--object:#2c2c2c;
+  --fill-1:rgba(255,255,255,.05);--fill-2:rgba(255,255,255,.09);--fill-3:rgba(255,255,255,.14);
+  --text:#fff;--text-2:rgba(255,255,255,.78);--muted:#9a9a9a;--muted-2:#828282;
+  --inverse:#fff;--on-inverse:#000;color-scheme:dark;
+}
+.theme-light{
+  --card:#f7f7f6;--surface:#fff;--object:#e6e5e2;
+  --fill-1:rgba(23,24,26,.04);--fill-2:rgba(23,24,26,.07);--fill-3:rgba(23,24,26,.12);
+  --text:#17181a;--text-2:#3c3b37;--muted:#6f6e68;--muted-2:#85847e;
+  --inverse:#0e0f11;--on-inverse:#f4f3f1;color-scheme:light;
+}
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--stage);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+:root{--accent:#3cc0ad;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.top{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:5;font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);background:linear-gradient(#000 60%,transparent)}
+.top b{color:var(--accent);font-weight:500}
+@media(max-width:560px){.demo{display:none}}
+.demo{letter-spacing:.04em;text-transform:none;color:var(--muted-2)}
+.feed{position:fixed;left:0;right:0;top:56px;bottom:0;overflow-y:auto;padding:12px 20px 170px;scroll-behavior:smooth}
+.col{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.empty{text-align:center;margin-top:14vh}
+.empty h1{font-size:clamp(28px,6vw,48px);letter-spacing:-.04em;font-weight:var(--fw-bold);line-height:1.1}
+.empty h1 span{color:var(--muted)}
+.empty p{margin-top:18px;color:var(--muted);font-size:16px;line-height:1.6}
+.msg{border-radius:20px;font-size:var(--fs-base);line-height:22px}
+.me{align-self:flex-end;max-width:85%;padding:9px 14px;background:var(--inverse);color:var(--on-inverse);font-weight:var(--fw-medium)}
+.ai{align-self:flex-start;max-width:100%;padding:10px 14px;background:var(--fill-2)}
+.ai .wd{display:inline-block;opacity:0;filter:blur(4px);transform:translateY(6px);transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1),filter .35s ease}
+.ai .wd.on{opacity:1;filter:none;transform:none}
+.enter{animation:enter .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.96)}}
+/* agent run (vanilla port of ai-loading.tsx) */
+.run{background:var(--card);border-radius:var(--r-sheet);padding:14px 16px;align-self:stretch}
+.run .hd{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--text-2);cursor:pointer}
+.run .hd small{font:400 11px/1 var(--mono);color:var(--muted)}
+.steps{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.16,1,.3,1)}
+.run.closed .steps{grid-template-rows:0fr}
+.steps>div{overflow:hidden}
+.step{padding:11px 0 0}
+.step .l{display:flex;align-items:center;gap:10px;font-size:var(--fs-md);color:var(--muted-2)}
+.step .ic{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--fill-3)}
+.step.running .l{color:var(--text)}
+.step.running .ic{background:none;border:2px solid var(--fill-3);border-top-color:var(--text);animation:spin .8s linear infinite}
+.step.done .l{color:var(--text-2)}
+.step.done .ic{background:var(--green)}
+.step.done .ic::after{content:"";width:5px;height:9px;border:solid var(--on-green);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.step .t{margin-left:auto;font:400 11px/1 var(--mono);color:var(--muted)}
+.logs{margin:6px 0 0 28px;height:0;overflow:hidden;font:400 12px/20px var(--mono);color:var(--muted);transition:height .4s cubic-bezier(.16,1,.3,1)}
+.step.running .logs{height:60px}
+.logs div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:enter .4s both}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* prompt box (template: prompt-box) */
+.dockwrap{position:fixed;left:0;right:0;bottom:0;padding:0 16px 22px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,#000 40%)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
+.chip{border:0;cursor:pointer;font:500 12.5px/1 var(--font);padding:9px 13px;border-radius:999px;background:var(--fill-2);color:var(--chip-text)}
+.chip:hover{color:var(--text)}
+.pb{width:min(640px,100%);padding:10px 10px 10px 18px;background:var(--surface);border-radius:24px}
+.status{display:flex;align-items:center;gap:8px;height:0;overflow:hidden;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--muted)}
+.status .mark{width:8px;height:8px;border-radius:50%;background:var(--text);flex:none}
+.status.think .mark{animation:pulse 1s ease-in-out infinite}
+.status.think .label{background:linear-gradient(90deg,var(--muted-2) 20%,var(--text) 50%,var(--muted-2) 80%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.4s linear infinite}
+.status.done .mark{background:var(--green)}
+.status.done .label{color:var(--text-2)}
+@keyframes pulse{50%{transform:scale(.55);opacity:.5}}
+@keyframes shine{to{background-position:-200% 0}}
+.row{display:flex;align-items:flex-end;gap:10px}
+#field{flex:1;min-width:0;height:22px;margin:0 0 5px;padding:0;border:0;outline:none;resize:none;overflow:hidden;background:none;color:var(--text);font:var(--fw-regular) 15px/22px var(--font);user-select:text;-webkit-user-select:text;caret-color:var(--text)}
+#field::placeholder{color:var(--muted-2)}
+.send{appearance:none;border:0;padding:0;margin:0;cursor:pointer;outline:none;flex:none;position:relative;width:32px;height:32px;border-radius:50%;background:var(--fill-3);color:var(--muted);transition:background .2s ease,color .2s ease}
+.send.ready{background:var(--inverse);color:var(--on-inverse)}
+.send i{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+.send .arrow svg{width:16px;height:16px}
+.send .stop::after{content:"";width:10px;height:10px;border-radius:2.5px;background:currentColor}
+</style></head>
+<body>
+<div class="top"><span><b>Artemis</b> Biology Design Engine</span><span class="demo">Demo: three scripted prompts</span></div>
+<div class="feed" id="feed"><div class="col" id="col">
+ <div class="empty" id="empty"><h1>Ask the engine. <span>Watch the run.</span></h1><p>Pick a prompt below, or type one. The demo answers three scripted questions drawn from real Artemis work.</p></div>
+</div></div>
+<div class="dockwrap">
+ <div class="chips" id="chips"></div>
+ <div class="pb" id="pb">
+  <div class="status" id="status" aria-live="polite"><span class="mark"></span><span class="label" id="statusText">Thinking</span></div>
+  <div class="row"><textarea id="field" rows="1" placeholder="Ask the design engine" aria-label="Prompt"></textarea>
+   <button class="send" id="send" type="button" aria-label="Send"><i class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><i class="stop"></i></button></div>
+ </div>
+</div>
+<script>
+// Tiny spring engine shared by every component.
+// Springs, sim-time timers (so slow-mo slows them too), one rAF loop, and token readers.
+window.Motion = (() => {
+  // theme: shared by every page through localStorage, live-updated by the gallery
+  const setTheme = t => { document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; };
+  try { setTheme(localStorage.getItem('ms-theme')); } catch { setTheme('dark'); }
+  addEventListener('storage', e => { if (e.key === 'ms-theme') setTheme(e.newValue); });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = (x, k = 400, c = 30) => ({ x, v: 0, t: x, k, c });
+  const tune = (s, k, c) => { s.k = k; s.c = reduce ? 2 * Math.sqrt(k) : c; };
+  const step = (s, dt) => { const a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // tokens from shared/tokens.css
+  const token = (name, fallback = '') =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  const num = (name, fallback) => parseFloat(token(name, String(fallback)));
+  const spring = (name, fallback) => token(name, fallback).split(/\s+/).map(Number);
+
+  let timeScale = 1;
+  const timers = [];
+  const after = (sec, fn) => { const t = { t: sec, fn }; timers.push(t); return t; };
+  const cancel = t => { const i = timers.indexOf(t); if (i > -1) timers.splice(i, 1); };
+
+  // slow motion, synced with a parent page when embedded
+  const slowListeners = [];
+  function setSlow(v, fromParent = false) {
+    timeScale = v ? .25 : 1;
+    slowListeners.forEach(f => f(v));
+    if (!fromParent && parent !== window) parent.postMessage({ type: 'motion:slow-changed', on: v }, '*');
+  }
+  addEventListener('message', e => {
+    if (e.data && e.data.type === 'motion:slow') setSlow(!!e.data.on, true);
+    if (e.data && e.data.type === 'motion:theme') setTheme(e.data.theme);
+  });
+
+  const comps = [];
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30) * timeScale; last = now;
+    for (let i = timers.length - 1; i >= 0; i--) {
+      if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
+    }
+    const sub = 4;
+    for (let k = 0; k < sub; k++) comps.forEach(c => c.frame(dt / sub));
+    comps.forEach(c => c.render());
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  return {
+    S, tune, step, clamp, token, num, spring, after, cancel,
+    register: c => comps.push(c),
+    get timeScale() { return timeScale; },
+    get slow() { return timeScale !== 1; },
+    setSlow, onSlow: f => slowListeners.push(f),
+    svg: (p, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+  };
+})();
+
+
+</script>
+<script>
+(() => {
+const { S, step, clamp, after, cancel } = Motion;
+const $ = id => document.getElementById(id);
+const field = $('field'), send = $('send'), status = $('status'), label = $('statusText'), col = $('col'), feed = $('feed');
+const arrow = send.querySelector('.arrow'), stop = send.querySelector('.stop');
+const DEMO = [
+ { q: 'Re-analyze GSE322883 and map immune cells against fibroblasts',
+   steps: [['Reading the GEO series',['series GSE322883, Visium v2 CytAssist FFPE','4 samples: 1 healthy, 1 reversible, 2 irreversible','4,516 tissue spots in total']],
+           ['Building the reference',['public pulp datasets GSE164157 and GSE185222','12,640 cells after QC','8 cell classes']],
+           ['Deconvolving every spot',['non-negative least squares per spot','shares summed per sample','ratios of mean shares reported']],
+           ['Drawing the figure book',['R, house theme','each figure saved with its script','limits written on the page']]],
+   a: 'Plan: score every spot against the public pulp reference, report immune and fibroblast shares per section, and draw the maps. The method is heuristic with one section per condition, so the page shows no p-values and says so. Each figure ships next to the script that made it.' },
+ { q: 'Which candidate genes held up in the public caries data?',
+   steps: [['Loading the public cohorts',['GSE164157 and GSE185222','12,640 cells after QC']],
+           ['Checking direction per gene',['seven candidate genes from the abstract','predicted direction vs observed, cell type by cell type']],
+           ['Writing it up',['confirmed and unconfirmed kept apart']]],
+   a: 'In the public caries data, only endothelial SELE and COL4A1 moved in the predicted direction. The other candidates did not, so they are listed as unconfirmed rather than dropped. Four more samples would settle it.' },
+ { q: 'Build a portal for a four-sample Visium dataset',
+   steps: [['Packing the spots',['positions, counts and cell-class shares','one compact file per section']],
+           ['Wiring the explorer',['Vitessce config from an AnnData zarr','colour by gene or cell class']],
+           ['Adding the guide',['offline Q and A drawn only from the results','intro, then straight to the data']],
+           ['Checking it signed out',['public link, status Running','desktop and 390px screenshots']]],
+   a: 'A portal opens on the welcome, lands on the spot map, and lets the PI recolour by gene or cell class in an explorer. A guide answers questions from the results only. It is checked signed out, on desktop and on a phone, before anyone is sent the link.' },
+];
+DEMO.forEach(d => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = d.q; b.onclick = () => { if (busy) return; field.value = d.q; fit(); submit(); }; $('chips').appendChild(b); });
+const H = S(22,420,34), SH = S(0,380,30), M = S(0,520,30);
+let busy = false, timers = [], cur = null;
+const later = (s,f) => { const t = after(s, () => { timers = timers.filter(x => x !== t); f(); }); timers.push(t); return t; };
+const clear = () => { timers.forEach(cancel); timers = []; };
+function fit(){ field.style.height = 'auto'; H.t = Math.min(field.scrollHeight, 88); field.style.height = H.x + 'px'; send.classList.toggle('ready', busy || !!field.value.trim()); }
+function say(k,t){ status.className = 'status ' + k; label.textContent = t; }
+const down = () => { feed.scrollTop = feed.scrollHeight; };
+function submit(){
+ const text = field.value.trim(); if (busy || !text) return;
+ busy = true; M.t = 1; SH.t = 1; say('think','Thinking'); send.setAttribute('aria-label','Stop');
+ $('empty').remove?.();
+ const d = DEMO.find(x => x.q === text) || { steps: [['Reading your question',['no scripted run for this prompt']]], a: 'This demo only runs the three scripted prompts above. Tap one of them to watch a full run.' };
+ const me = document.createElement('div'); me.className = 'msg me enter'; me.textContent = text; col.appendChild(me);
+ later(.3, () => { field.value = ''; fit(); });
+ const run = document.createElement('div'); run.className = 'run enter'; run.innerHTML = '<div class="hd"><span id="rl">Working</span><small id="rt">0.0s</small></div><div class="steps"><div></div></div>'; col.appendChild(run); down();
+ const box = run.querySelector('.steps > div'), rl = run.querySelector('#rl'), rt = run.querySelector('#rt');
+ run.querySelector('.hd').onclick = () => run.classList.toggle('closed');
+ let clock = 0, t0 = null; cur = { run, ticking: true };
+ const tick = () => { if (!cur || cur.run !== run || !cur.ticking) return; clock += .1; rt.textContent = clock.toFixed(1) + 's'; later(.1, tick); };
+ later(.1, tick);
+ let at = .5;
+ d.steps.forEach(([lab, logs], i) => {
+  const el = document.createElement('div'); el.className = 'step'; el.innerHTML = `<div class="l"><span class="ic"></span><span>${lab}</span><span class="t"></span></div><div class="logs"></div>`;
+  later(at, () => { box.appendChild(el); el.classList.add('running'); const lg = el.querySelector('.logs'); logs.forEach((x,k) => later(k*.45, () => { const r = document.createElement('div'); r.textContent = x; lg.appendChild(r); lg.scrollTop = lg.scrollHeight; })); down(); });
+  const dur = .6 + logs.length*.45;
+  later(at + dur, () => { el.classList.remove('running'); el.classList.add('done'); el.querySelector('.t').textContent = dur.toFixed(1) + 's'; });
+  at += dur + .15;
+ });
+ later(at, () => { cur.ticking = false; rl.textContent = 'Done in ' + clock.toFixed(1) + 's'; run.classList.add('closed'); say('think','Writing the answer'); });
+ later(at + .6, () => {
+  const ai = document.createElement('div'); ai.className = 'msg ai enter';
+  const ws = d.a.split(' ').map((w,i,l) => { const s = document.createElement('span'); s.className = 'wd'; s.textContent = w; ai.appendChild(s); if (i < l.length-1) ai.append(' '); return s; });
+  col.appendChild(ai); down();
+  ws.forEach((s,i) => later(i*.05, () => { s.classList.add('on'); if (i % 8 === 0) down(); }));
+  later(ws.length*.05 + .3, () => finish('Answer ready'));
+ });
+}
+function finish(t){ busy = false; M.t = 0; say('done',t); send.setAttribute('aria-label','Send'); fit(); down(); later(2, () => { SH.t = 0; }); }
+send.addEventListener('click', () => { if (busy) { clear(); if (cur) cur.ticking = false; finish('Stopped'); } else submit(); });
+field.addEventListener('input', fit);
+field.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
+fit();
+Motion.register({ frame(dt){ [H,SH,M].forEach(s => step(s,dt)); },
+ render(){ field.style.height = H.x.toFixed(2) + 'px'; const o = clamp(SH.x,0,1); status.style.height = (Math.max(0,SH.x)*30).toFixed(2) + 'px'; status.style.opacity = o.toFixed(3);
+  const m = clamp(M.x,0,1.2); arrow.style.transform = `scale(${Math.max(0,1-m)}) rotate(${m*90}deg)`; stop.style.transform = `scale(${Math.max(0,m)})`; } });
+})();
+</script></body></html>
