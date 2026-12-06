@@ -167,7 +167,7 @@ Guardrail: Research demonstration on public reference cohorts only. Not Young La
       },
     ],
     reviews: [
-      { author: 'Dr. Jacob Young', time: 'review', text: 'Flag AT9 discordant zones for independent CNV/pathology check — never treat transferred labels as ground truth.' },
+      { author: 'Artemis internal review', time: 'QA', text: 'Flag AT9 discordant zones for independent CNV/pathology check — never treat transferred labels as ground truth.' },
     ],
   },
 
