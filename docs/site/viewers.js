@@ -138,7 +138,7 @@ class GBMViewer {
                 ${this.data.single.programs.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}
               </tbody></table>
             ` : `
-              <p class="v-sub" style="margin-bottom:6px">Heiland et al. 2019 Nat Commun — purified HepaCAM+ reactive astrocytes RNA-seq (separate study):</p>
+              <p class="v-sub" style="margin-bottom:6px">Heiland et al. 2019 Nat Commun — purified HepaCAM+ reactive astrocytes RNA-seq (separate study). ES/FDR values transcribed into this demo; pending verification against the paper&rsquo;s Fig. 1c Source Data:</p>
               <table class="v-table"><thead><tr><th>Pathway</th><th>ES</th><th>FDR</th></tr></thead><tbody>
                 ${(this.data.heiland_gsea || []).map(r => `<tr><td>${r.pathway}</td><td><code>${r.enrichment_score}</code></td><td><code>${r.fdr_adjusted_p_value}</code></td></tr>`).join('')}
               </tbody></table>

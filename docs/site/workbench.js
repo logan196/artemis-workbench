@@ -27,7 +27,7 @@ const WORKSPACES = [
     checks: [
       { name: 'S3 Allen release 20241115 join', status: 'pass', detail: '3,938,808 metadata rows matched to expression CSV · 0 unmatched cell_labels' },
       { name: 'CCFv3 coordinate bounds check', status: 'pass', detail: 'x: 0.46–10.63 mm · y: 1.39–9.27 mm · z: 0.00–15.00 mm across 59 sections' },
-      { name: '4-bit gene boundary integrity', status: 'pass', detail: 'Zero/positive boundary preserved identically on all 8 genes (Slc6a3 > 0 = 234,019)' },
+      { name: '4-bit gene boundary integrity', status: 'pass', detail: 'Zero/positive boundary preserved identically on all 8 genes (Slc6a3 > 0 = 234,019 any-detection cells; the canonical Dopa neurotransmitter class is 9,110 cells)' },
       { name: 'Commercial license gate', status: 'warn', detail: 'Allen Brain Cell Atlas MERFISH-C57BL6J-638850 is CC BY-NC 4.0 (non-commercial research demo)', fixLabel: 'Badge license (display only)', fixAction: 'badge_nc' },
     ],
     artifacts: [
@@ -46,7 +46,7 @@ Display: All full-atlas counts & 338 centroids computed over all 3,938,808 measu
 [s3]  example_genes_all_cells_expression.csv  359.8 MB  7.0s (51.1 MB/s)
 [ok]  parsed 4,334,174 expression rows · 8 genes quantized (exact 0/>0 boundary)
 [s3]  cell_metadata_with_cluster_annotation.csv  1018.6 MB  14.7s (69.3 MB/s)
-[ok]  joined 3,938,808 measured cells · unmatched=0 · 59 coronal sections
+[ok]  joined 3,938,808 measured cells · 0 of 3,938,808 metadata rows unmatched · 59 coronal sections
 [ok]  computed exact centroids for 34 classes, 338 subclasses
 [ok]  wrote merfish_shard_0..7.bin (6.4 MB total, progressive LOD0=50,000 cells)
 [warn] license check: CC BY-NC 4.0 — badged for research demonstration`,
@@ -128,7 +128,7 @@ Guardrail: Research demonstration on public reference cohorts only. Not Young La
 [ok]   loaded 17 Xenium sections · 8 IDH-wt tumors · ~170k astrocyte-like cells
 [ok]   pooled AUROC: A1=0.854  C=0.943  D2=0.943  (vs transferred labels; recorded run)
 [FAIL] tumor-level gate: 6/8 >= 0.80 (target: 7/8)
-       AT4=0.99  AT10=0.97  AT11=0.95  AT13=0.96  AT14=0.89  AT15=0.95
+       AT4=0.99  AT10=0.94  AT12=0.89  AT13=0.96  AT14=0.87  AT15=0.95
        AT6=0.75 [FLAG]   AT9=0.77 [FLAG]
 [info] AT9-FO-2 discordance (D2 cutoff): 151 / 321 reference astrocytes (47.0%)
 [info] AT4-FO-2 discordance (D2 cutoff):   2 / 315 reference astrocytes (0.6%)
@@ -202,7 +202,8 @@ Guardrail: Research demonstration on public reference cohorts only. Not Young La
       { name: 'main.nf', meta: '6-process Nextflow DSL2 pipeline (v25.04.8)', add: '+64', del: '-0' },
     ],
     provenance: `DTI cohort: OpenNeuro ds006663 v1.0.3 (CC0) · sub-COMR202d · sessions PND30 and PND90 (same mouse, two visits, not co-registered)
-Spatial RNA: Eng et al. 2019 Nature mouse seqFISH+ (separate public specimen; NOT registered to MRI)
+Cite:     Lemmik et al., Brain Communications (2025) · doi:10.1093/braincomms/fcaf422 (per the dataset README)
+Spatial RNA: Eng et al., Nature 568, 235-239 (2019) mouse seqFISH+ · doi:10.1038/s41586-019-1049-y (separate public specimen; NOT registered to MRI)
 Engine: Nextflow v25.04.8 (6/6 COMPLETED: IMPORT_S3, CHECK_INPUTS, FIT_DTI PND30, FIT_DTI PND90, BANKSY, PUBLISH_RESULTS)`,
     terminal: `$ nextflow run main.nf -with-trace nextflow-trace.tsv
 N E X T F L O W  ~  version 25.04.8
