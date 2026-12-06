@@ -112,7 +112,7 @@ class GBMViewer {
                 </div>
               `).join('')}
             </div>
-            <p class="v-sub" style="margin-top:10px;line-height:1.45">Expression alone (${this.data.scores.C.toFixed(3)}) and Expression + nearby cells (${this.data.scores.D2.toFixed(3)}) tie on pooled AUROC. Both miss the tumor-level gate on AT6 (0.75) and AT9 (0.77).</p>
+            <p class="v-sub" style="margin-top:10px;line-height:1.45">Reported pooled AUROC from the original run: expression alone ${this.data.scores.C.toFixed(3)}, expression + nearby cells ${this.data.scores.D2.toFixed(3)}, earlier candidate A1 ${this.data.scores.A1.toFixed(3)} (set aside). Per-cell scores are not shipped in this demo. The shipped per-tumor values fail the ≥0.80 gate on AT6 (0.75) and AT9 (0.77).</p>
           </div>
         ` : ''}
 

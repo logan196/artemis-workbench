@@ -110,7 +110,7 @@ Display: All full-atlas counts & 338 centroids computed over all 3,938,808 measu
       { label: 'Show Heiland 2019 GSEA', cmd: 'show heiland' },
     ],
     checks: [
-      { name: 'Pooled held-out AUROC (D2 neighbor model)', status: 'pass', detail: '0.943 pooled across 8 tumors vs transferred reference labels (C expression-only: 0.943)' },
+      { name: 'Pooled held-out AUROC (D2 neighbor model)', status: 'pass', detail: 'Reported from the original run: 0.943 pooled across 8 tumors vs transferred reference labels (C expression-only also 0.943; an earlier candidate A1 scored 0.854 and was set aside). Per-cell scores are not shipped in this public demo, so the pooled value is recorded here, not re-derivable in the browser.' },
       { name: 'Tumor-level gate (target ≥7 of 8 tumors ≥0.80)', status: 'warn', detail: 'FAILED: only 6/8 pass — AT6 = 0.75, AT9 = 0.77. High reactive-astrocyte false-malignant rate.', fixLabel: 'Inspect AT9 discordance', fixAction: 'inspect_at9' },
       { name: 'Clinical boundary guardrail', status: 'pass', detail: 'Blocked surgical margin recommendation; flagged discordant regions for pathology/CNV review' },
       { name: 'snRNA reference cross-check (Table S5)', status: 'pass', detail: 'TME astrocytes retain SLC1A2/GPC5/ADGRV1 vs malignant AC-gliosis POSTN/TNC/SERPINE1' },
@@ -126,7 +126,7 @@ Complementary GSEA cohort: Heiland et al., Nature Communications 10, 2541 (2019)
 Guardrail: Research demonstration on public reference cohorts only. Not Young Lab patient data; not for clinical or surgical margin decisions.`,
     terminal: `$ python3 eval_holdout_gbm.py --cohort S-BIAD2898 --target-auroc 0.80
 [ok]   loaded 17 Xenium sections · 8 IDH-wt tumors · ~170k astrocyte-like cells
-[ok]   pooled AUROC: C=0.943  D2=0.943  (vs transferred labels)
+[ok]   pooled AUROC: A1=0.854  C=0.943  D2=0.943  (vs transferred labels; recorded run)
 [FAIL] tumor-level gate: 6/8 >= 0.80 (target: 7/8)
        AT4=0.99  AT10=0.97  AT11=0.95  AT13=0.96  AT14=0.89  AT15=0.95
        AT6=0.75 [FLAG]   AT9=0.77 [FLAG]
@@ -191,7 +191,7 @@ Guardrail: Research demonstration on public reference cohorts only. Not Young La
     ],
     checks: [
       { name: 'IMPORT_S3 · SHA-256 verification', status: 'pass', detail: 'sub-COMR202d PND30 & PND90 NIfTI + BIDS root bval/bvec verified (4s)' },
-      { name: 'CHECK_INPUTS · volume & gradient QC', status: 'pass', detail: '3 b0 + 34 weighted volumes per visit · shape [96, 60, 30] · RAS orientation' },
+      { name: 'CHECK_INPUTS · volume & gradient QC', status: 'pass', detail: '3 b0 + 34 weighted volumes per visit · shape [96, 60, 30] · native axis order R-I-A' },
       { name: 'FIT_DTI (PND30 & PND90) · OLS tensor fit', status: 'pass', detail: '29,278 & 29,825 fitted voxels · median log-signal RMSE 0.094 / 0.109' },
       { name: 'BANKSY · separate spatial RNA run', status: 'pass', detail: 'pybanksy 1.3.5 on separate Eng mouse seqFISH+ (913 cells × 2,000 genes → 10 groups)' },
     ],
@@ -594,7 +594,7 @@ function runAgentCommand(raw, silent = false) {
     } else if (/bench|auroc|compare/.test(low)) {
       toolCmd = 'gbm.benchmark --metric auroc --gate 0.80';
       toolRes = activeViewer.applyCommand({ tab: 'bench' });
-      reply = 'Opened the 8-tumor held-out AUROC benchmark: <code>0.943</code> pooled, but only <code>6/8</code> clear the <code>0.80</code> tumor gate (AT6 and AT9 fail).';
+      reply = 'Opened the 8-tumor held-out AUROC benchmark: <code>0.943</code> pooled (recorded from the original run; a third candidate A1 scored <code>0.854</code>), but only <code>6/8</code> clear the <code>0.80</code> tumor gate (AT6 and AT9 fail).';
     } else if (/heiland|gsea/.test(low)) {
       toolCmd = 'gbm.gsea --study heiland2019';
       toolRes = activeViewer.applyCommand({ tab: 'single', singleMode: 'heiland' });
