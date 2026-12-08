@@ -1,36 +1,32 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Artemis CEPHALON</title><link rel=stylesheet href=house.css>
-<style>body{padding:0}.pg{max-width:1060px;margin:0 auto;padding:26px 22px 70px}h1{font-size:24px;margin:.2em 0 .3em}
-#cv{width:100%;height:56vh;min-height:360px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:14px;touch-action:none;cursor:grab}
-.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px 18px;margin:14px 0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats div{font-family:'Source Serif 4',serif;font-size:28px}.stats span{display:block;font:11px 'JetBrains Mono',monospace;color:var(--slate);letter-spacing:.08em;text-transform:uppercase}
-.tabs button{font:11px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;background:none;color:var(--slate);border:1px solid var(--line2);border-radius:99px;padding:5px 11px;margin:0 6px 8px 0;cursor:pointer}.tabs button.on{color:#07090b;background:#3cc0ad;border-color:#3cc0ad}
-.dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:7px}.bar{display:inline-block;height:8px;vertical-align:middle}
-#tip{position:fixed;pointer-events:none;background:rgba(10,14,13,.92);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font:12px 'JetBrains Mono',monospace;display:none}</style></head><body><div class=pg>
-<div class=eyebrow id=eb></div><h1 id=title></h1><div class=muted id=meta></div>
-<div class=card style="border-color:rgba(224,168,74,.4);padding:10px 16px"><span class=eyebrow style="color:#e0a84a">First look, not finished</span> <span class=muted style="font-size:13px">Real deposited data, my own clustering. Read the limitations below before the map.</span></div>
-<div class="card stats" id=stats></div>
-<div class=card style="padding:10px"><div class=tabs id=tabs></div><canvas id=cv></canvas><div id=leg style="font-size:12.5px;margin-top:8px;color:var(--slate)"></div></div>
-<div class=card><h2>Clusters in this embedding</h2><table><thead><tr><th>Cluster</th><th>Cells</th><th>Top differential genes (mean log-expression or scaled difference)</th></tr></thead><tbody id=tb></tbody></table></div>
-<div class=card style="border-color:rgba(224,168,74,.4)"><div class=eyebrow style="color:#e0a84a">Limitations</div><ul id=lim style="margin:.4em 0 0 1.1em;font-size:13.5px;line-height:1.55"></ul></div>
-<p class=dim style="font-size:12.5px">Drag to pan, scroll to zoom, hover for details. Real data from the GEO deposit named above.</p><div id=tip></div></div>
-<script>fetch('data.json').then(r=>r.json()).then(d=>{
-eb.textContent='Artemis '+d.page+' · '+d.org+' · '+d.acc;title.textContent=d.title;meta.textContent=d.acc+' · '+d.org+' · '+d.n.toLocaleString()+' cells shown of '+d.total.toLocaleString();
-stats.innerHTML=[[d.n.toLocaleString(),'cells shown'],[d.ngenes.toLocaleString(),'genes used'],[d.pur[0]+' vs '+d.pur[1],'cluster kNN purity, real vs shuffled'],[d.pur[2]+' vs '+d.pur[3],d.grouplabel+' kNN purity, real vs shuffled']].map(a=>`<div>${a[0]}<span>${a[1]}</span></div>`).join('');
-const gs=[...new Set(d.cells.map(c=>c[3]))].sort();const GC=['#8ab4ff','#3cc0ad','#e0a84a','#d77aa8','#9bd16b','#c792ea','#ff8a65','#4dd0e1','#f4d35e'];
-const MODES=[['Cluster (mine, unnamed)',2,d.labs.map(c=>[c.name,c.color])],[d.grouplabel,3,gs.map((g,i)=>[g,GC[i%GC.length]])]];
-let mode=0;const cv=document.getElementById('cv'),cx=cv.getContext('2d');
-const xs=d.cells.map(c=>c[0]),ys=d.cells.map(c=>c[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let sc=1,ox=0,oy=0,W,H;
-function px(x){return (20+(x-x0)/(x1-x0)*(W-40))*sc+ox}function py(y){return (H-20-(y-y0)/(y1-y0)*(H-40))*sc+oy}
-function col(c){return mode==0?MODES[0][2][c[2]][1]:MODES[1][2][gs.indexOf(c[3])][1]}
-function draw(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
-for(const c of d.cells){cx.fillStyle=col(c);cx.globalAlpha=.75;cx.fillRect(px(c[0]),py(c[1]),2.2,2.2)}cx.globalAlpha=1;
-leg.innerHTML=MODES[mode][2].map(c=>`<span style="margin-right:14px"><i class=dot style="background:${c[1]}"></i>${c[0]}</span>`).join('')}
-tabs.innerHTML=MODES.map((m,i)=>`<button data-i=${i} class="${i?'':'on'}">${m[0]}</button>`).join('');
-tabs.onclick=e=>{if(e.target.dataset.i!=null){mode=+e.target.dataset.i;[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==mode));draw()}};
-let drag=null;cv.onmousedown=e=>drag=[e.clientX-ox,e.clientY-oy];addEventListener('mouseup',()=>drag=null);
-cv.onmousemove=e=>{if(drag){ox=e.clientX-drag[0];oy=e.clientY-drag[1];draw();return}const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=36;for(const c of d.cells){const dd=(px(c[0])-x)**2+(py(c[1])-y)**2;if(dd<bd){bd=dd;best=c}}
-if(best){tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px';tip.textContent=d.labs[best[2]].name+' · '+d.grouplabel+' '+best[3]}else tip.style.display='none'};
-cv.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.15:.87,b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;ox=x-(x-ox)*f;oy=y-(y-oy)*f;sc*=f;draw()};
-tb.innerHTML=d.labs.map(c=>`<tr><td><i class=dot style="background:${c.color}"></i>${c.name}</td><td class=mono>${c.n.toLocaleString()}</td><td class=mono style="font-size:11.5px">${c.markers.join(' · ')}</td></tr>`).join('');
-lim.innerHTML=d.lim.map(t=>'<li>'+t+'</li>').join('');
-draw();addEventListener('resize',draw)});</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artemis Biolabs portal</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/portal.css"><link rel="stylesheet" href="extra.css"></head><body>
+<div class="welcome" id="wel"><canvas id="dod" width="520" height="520"></canvas><div class="wm">Artemis Biolabs</div><div class="wt" id="wt"></div><div class="ld" id="ld">loading data</div><button class="btn ghost" id="skip">Skip intro</button></div>
+<header class="top"><div class="in"><a class="brand" href="#top"><img src="assets/artemis_mark.svg" alt=""><span>Artemis Biolabs<small id="brs">Custom portal</small></span></a>
+<nav><a href="#question">Question</a><a href="#insights">Insights</a><a href="#explorer">Explorer</a><a href="#methods">Methods</a><a href="#limits">Limits</a><a href="#further">Go further</a><a href="#about">About</a></nav>
+<a class="btn" href="https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping" target="_blank" rel="noopener">Book a call</a></div></header>
+<main id="top">
+<div class="wrap grid-bg hero"><div class="copy"><span class="chapter" id="chap"></span><h1 id="h1"></h1><p class="lede" id="lede"></p><p class="for" id="forl"></p>
+<p><a class="btn" href="#insights">See the insights</a> <a class="btn ghost" href="#explorer">Open the explorer</a></p></div>
+<div class="heroviz"><canvas id="hero"></canvas><span class="tag" id="herotag"></span></div></div>
+<div class="wrap"><div class="stats" id="stats"></div></div>
+<section id="question" class="band"><div class="wrap"><span class="chapter">The question</span><h2 id="qh"></h2><div class="qgrid" id="qg"></div></div></section>
+<section id="insights"><div class="wrap"><span class="chapter">Insights</span><h2 id="ih"></h2><div class="cards" id="cards"></div></div></section>
+<section id="explorer" class="band"><div class="wrap"><span class="chapter">Explorer</span><h2>Play with the cells</h2>
+<div class="sel" id="modes"></div><div class="sel" id="gsel"></div><div class="hlnote" id="hln"></div>
+<div class="stage2"><canvas id="ex" class="cv" height="560"></canvas><div class="legend2" id="exleg"></div></div>
+<p class="fine">Drag to pan, scroll or pinch to zoom, or use the + / - / Reset zoom buttons. Hover a cell for its labels. Click a legend entry to isolate it.</p></div></section>
+<section id="methods"><div class="wrap"><span class="chapter">Methods</span><h2>How every number was made</h2><div class="cols" id="meth"></div></div></section>
+<section id="limits" class="band"><div class="wrap narrow"><span class="chapter">Limits</span><h2>What this does not claim</h2><ul class="clean" id="lim"></ul></div></section>
+<section id="further" class="band"><div class="wrap"><span class="chapter">How we could go further</span><h2 id="fh">Five analyses we could run next</h2><p class="fine" id="fnote">Proposed, not run. Each one names the tool, what it would show in this dataset, and what the data would need.</p><div class="pipes" id="pipes"></div></div></section>
+<section id="about"><div class="wrap"><span class="chapter">About us</span><h2>Artemis Biolabs</h2><div class="about">
+<div><p>Artemis Biolabs is a computational biology research firm. We hunt through public data, such as the NIH's GEO archive, and work directly with PIs and postdocs to get from deposited data to answers faster. Artemis was founded by two Caltech graduates and is backed by Bill Gross, founder of Idealab and a fellow Caltech alum.</p>
+<p class="fine">This portal is an example of the work: a public dataset, re-analysed with every number computed from the deposit and every limit stated.</p></div>
+<div class="who"><div><b>Logan Beharry</b><span>CEO and Founder</span><p>Caltech, B.S. in Computation and Neural Systems. Learned to code in the Matic psychobiology lab at Columbia, then worked in the Zernicka-Goetz lab and the Shapiro lab at Caltech, and completed a master's at the USC Keck School of Medicine in 2026. Works on single-cell and spatial transcriptomics.</p></div>
+<div><b>Bella Germano</b><span>COO and co-founder</span><p>Caltech graduate and co-founder of Artemis Biolabs.</p></div></div></div>
+<p><a class="btn" href="https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping" target="_blank" rel="noopener">Book a call</a> <a class="btn ghost" href="mailto:logan@artemislabs.bio">logan@artemislabs.bio</a></p>
+</div></section>
+<section class="band"><div class="wrap"><div class="next"><span class="chapter">Join the hunt</span><h2>What the full pass would add</h2><div class="grid3" id="nx"></div>
+<a class="btn" href="https://calendly.com/d/d24k-njq-fcd/artemis-biolabs-reanalysis-pilot-scoping" target="_blank" rel="noopener">Book a call</a></div></div></section>
+</main><footer><div class="wrap" id="foot"></div></footer><div class="tip" id="tip"></div>
+<script src="engine.js"></script></body></html>
