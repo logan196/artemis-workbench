@@ -19,6 +19,8 @@ $('#qh').textContent=M.qh;$('#qg').innerHTML=M.q.map(c=>`<div class="card"><span
 $('#ih').textContent=M.ih;
 $('#meth').innerHTML='<div>'+M.methods.map((m,i)=>`<details${i==0?' open':''}><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('')+'</div>';
 $('#lim').innerHTML=M.limits.map(l=>`<li>${l}</li>`).join('');
+if(M.fnote)$('#fnote').textContent=M.fnote;
+$('#pipes').innerHTML=(M.further||[]).map((p,i)=>`<div class="pipe"><span class="lab">Proposed ${i+1}</span><h3>${p[0]}</h3><span class="tl">${p[1]}</span><p>${p[2]}</p><p class="need"><b>Needs:</b> ${p[3]}</p></div>`).join('');
 $('#nx').innerHTML=M.next.map(n=>`<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
 const U=D.umap,n=U.x.length,COL=D.colorings,names=Object.keys(COL);
 let cur=names[0],hl=null,hlText='',gene=null,ox0=0,oy0=0,sc=1,view={k:1,tx:0,ty:0};
@@ -36,8 +38,8 @@ function ex(){if(!hl||!hlText.startsWith('Showing only: '))actI=null;draw($('#ex
 // hero scatter-settle
 const hero=$('#hero');let t0=null;function hl_anim(t){if(!t0)t0=t;const e=Math.min(1,(t-t0)/1800),k=1-Math.pow(1-e,3);draw(hero,{ease:k});if(e<1)requestAnimationFrame(hl_anim)}
 // modes UI
-function modesUI(){if($('#gs'))$('#gs').value=gene||'';$('#modes').innerHTML=names.map(k=>`<button class="chip${k==cur&&!gene?' on':''}" data-k="${k}">${COL[k].title}</button>`).join('')+(hl?'<button class="chip" id="clr">Clear highlight</button>':'')}
-$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='clr'){hl=null;hlText='';modesUI();ex();return}cur=b.dataset.k;gene=null;$('#gs').value='';modesUI();ex()};
+function modesUI(){const gs=$('#gs');if(gs)gs.value=gene||'';$('#modes').innerHTML=names.map(k=>`<button class="chip${k==cur&&!gene?' on':''}" data-k="${k}">${COL[k].title}</button>`).join('')+(hl?'<button class="chip" id="clr">Clear highlight</button>':'')}
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='clr'){hl=null;hlText='';modesUI();ex();return}cur=b.dataset.k;gene=null;($('#gs')&&($('#gs').value=''));modesUI();ex()};
 const gk=Object.keys(G).sort();$('#gsel').innerHTML=gk.length?`<select id="gs"><option value="">Color by gene...</option>${gk.map(g=>`<option>${g}</option>`).join('')}</select><span class="fine">${gk.length} marker genes, log expression</span>`:'';
 if(gk.length)$('#gs').onchange=e=>{gene=e.target.value||null;modesUI();ex()};
 $('#exleg').onclick=e=>{const li=e.target.closest('.li');if(!li||gene||li.dataset.i==null)return;const i=+li.dataset.i,c=COL[cur];if(actI===i){actI=null;hl=null;hlText='';modesUI();ex();return}actI=i;const m=new Array(n);for(let j=0;j<n;j++)m[j]=c.idx[j]==i;hl=m;hlText='Showing only: '+c.labels[i];modesUI();ex()};
