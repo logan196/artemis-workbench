@@ -28,7 +28,8 @@ const GN=D.genes||{};const G={};Object.keys(GN).forEach(g=>{const s=atob(GN[g]);
 function colOf(i){if(gene){const v=G[gene][i]/255;const r=Math.round(235-v*215),g=Math.round(232-v*104),b=Math.round(222-v*84);return`rgb(${r},${g},${b})`}const c=COL[cur];return c.pal[c.idx[i]%c.pal.length]}
 function fit(c,h){const w=c.parentElement.clientWidth||600;const H=h||(c.getAttribute('height')|0)||400;c.style.width=w+'px';c.style.height=H+'px';c.width=w*dpr;c.height=H*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return{x,w,h:H}}
 let prog=0;const scatter=[];for(let i=0;i<n;i++)scatter.push([Math.random(),Math.random()]);
-function draw(c,o){o=o||{};const hh=o.fullh||(c.getAttribute('height')|0)||400;const{x,w,h}=fit(c,c.id=='hero'?c.parentElement.clientHeight:hh);const p=18,s0=Math.min(w-2*p,h-2*p),ox=(w-s0)/2,oy=(h-s0)/2;const V2=c.id=='ex'?view:{k:1,tx:0,ty:0};
+const explorerHeight=($('#ex').getAttribute('height')|0)||400;
+function draw(c,o){o=o||{};const hh=o.fullh||explorerHeight;const{x,w,h}=fit(c,c.id=='hero'?c.parentElement.clientHeight:hh);const p=18,s0=Math.min(w-2*p,h-2*p),ox=(w-s0)/2,oy=(h-s0)/2;const V2=c.id=='ex'?view:{k:1,tx:0,ty:0};
  const e=o.ease==null?1:o.ease;const r=c.id=='hero'?1.5:1.7*Math.min(2.2,Math.sqrt(V2.k));
  for(let pass=0;pass<2;pass++){for(let i=0;i<n;i++){const inh=!hl||hl[i];if((pass==0)==inh)continue;let X=U.x[i],Y=U.y[i];if(e<1){X=scatter[i][0]+(X-scatter[i][0])*e;Y=scatter[i][1]+(Y-scatter[i][1])*e}
   const px=ox+X*s0,py=oy+Y*s0;const qx=(px-w/2)*V2.k+w/2+V2.tx,qy=(py-h/2)*V2.k+h/2+V2.ty;if(qx<-5||qy<-5||qx>w+5||qy>h+5)continue;
