@@ -23,6 +23,6 @@
 .mt{width:100%;border-collapse:collapse;font:13px var(--sans)}.mt th,.mt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.mt th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .sr .v{flex:0 0 auto;max-width:44%;text-align:right;white-space:normal;line-height:1.25}
 .legend2 .li.act{font-weight:600;background:#e8f1f0;border-radius:6px;outline:1px solid var(--teal)}.legend2 .li.dim{opacity:.4}
-.zb{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}.zb button{font:600 13px var(--sans);min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:rgba(251,250,246,.95);cursor:pointer}
+.zb{position:absolute;left:12px;top:12px;display:flex;gap:6px}.zb button{font:600 13px var(--sans);min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:rgba(251,250,246,.95);cursor:pointer}
 @media(max-width:600px){.sr{flex-wrap:wrap}.sr .l{flex:1 0 100%;white-space:normal;overflow:visible;text-overflow:clip}.sr .b{flex:1 1 0}.sr .v{max-width:50%}}
 .sr .l{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}.sr .v{overflow:visible}
